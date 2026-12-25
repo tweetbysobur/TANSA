@@ -59,3 +59,14 @@ create table if not exists email_check (
   sent_at timestamptz not null default now(),
   sends int not null default 1
 );
+
+-- One-time cleanups. Each name runs once, however many times we deploy.
+create table if not exists cleanup (name text primary key, ran_at timestamptz not null default now());
+
+-- Remove emails saved before verification existed. Google's verified address and anyone who has asked for a link are kept.
+with first as (insert into cleanup (name) values ('clear-unverified-emails') on conflict do nothing returning 1)
+update "user" u set "contactEmail" = null
+where exists (select 1 from first)
+  and u."contactEmail" is not null
+  and not (u."emailVerified" and lower(u.email) = lower(u."contactEmail"))
+  and not exists (select 1 from email_check c where c.user_id = u.id);
