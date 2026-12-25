@@ -16,7 +16,7 @@ You live in Lagos and speak English. Your relative lives in India and speaks Hin
 
 1. You create a family room, pick your language and share a link.
 2. Your relative opens the link and picks their language. No install, no password.
-3. You hold one button and speak.
+3. You tap one button and speak. Tap again to send.
 4. Your relative sees the text in their language and can play it as voice.
 5. They reply the same way. You read and hear it in yours.
 
@@ -40,7 +40,7 @@ Hausa, Yoruba, Igbo and Pidgin are not supported.
 
 - Room with a share link
 - Language choice per person
-- Hold to record, up to 30 seconds
+- Tap to record, up to 29 seconds
 - Translated text and voice for each note
 - Replay the original voice
 - Phone layout with space for the status bar

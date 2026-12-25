@@ -7,7 +7,7 @@
 Show typing into a translator, copying and pasting into a chat.
 
 3. Trigger (0:25 to 0:40)
-Hold the button. Say: "Good morning. Have you eaten? I miss you."
+Tap the button. Say: "Good morning. Have you eaten? I miss you."
 
 4. Aha (0:40 to 1:05)
 The second phone shows the Hindi text and plays it. The relative replies in Hindi. The first phone plays it in English.
