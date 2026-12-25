@@ -1,8 +1,9 @@
 import { after } from "next/server";
 import { addMessage, checkLimit, messages, openChat, prepare } from "../../../../lib/chat.ts";
+import { GREETINGS, isGreeting } from "../../../../lib/greetings.ts";
 import { Fail, route } from "../../../../lib/http.ts";
 import { speech } from "../../../../lib/sarvam.ts";
-import { hearNote } from "../../../../lib/translate.ts";
+import { hearNote, translateFor } from "../../../../lib/translate.ts";
 
 export const maxDuration = 60;
 
@@ -12,7 +13,8 @@ const MAX_AUDIO = 2 * 1024 * 1024;
 
 export const GET = route<Context>(async (me, _request, { params }) => {
   const peer = await openChat(me, (await params).username);
-  return { peer: { username: peer.username, name: peer.name, language: peer.language }, messages: await messages(me, peer) };
+  const { id: _id, ...person } = peer;
+  return { peer: person, messages: await messages(me, peer) };
 });
 
 export const POST = route<Context>(async (me, request, { params }) => {
@@ -22,6 +24,14 @@ export const POST = route<Context>(async (me, request, { params }) => {
   let id: number;
   if (mime === "application/json") {
     const body = await request.json().catch(() => null);
+    const greeting: unknown = body?.greeting;
+    if (isGreeting(greeting)) {
+      const english = GREETINGS[greeting];
+      const original = await translateFor(speech, { original: english, english, language: "en-IN", gender: me.gender }, me.language);
+      id = await addMessage(me, peer, { original, english });
+      after(() => prepare(id));
+      return { messages: await messages(me, peer) };
+    }
     const text = typeof body?.text === "string" ? body.text.trim() : "";
     if (!text) throw new Fail(400, "Write a message first.");
     if (text.length > 500) throw new Fail(400, "Keep it under 500 characters.");

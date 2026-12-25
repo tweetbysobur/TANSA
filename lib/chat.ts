@@ -1,3 +1,4 @@
+import { PHOTO_VERSION } from "./avatar.ts";
 import { query } from "./db.ts";
 import { Fail } from "./http.ts";
 import type { Gender, Language } from "./languages.ts";
@@ -5,7 +6,7 @@ import { speech } from "./sarvam.ts";
 import type { Me } from "./session.ts";
 import { translateFor } from "./translate.ts";
 
-export interface Person { username: string; name: string; language: Language }
+export interface Person { username: string; name: string; language: Language; photo: number | null }
 export interface Peer extends Person { id: string }
 export interface Message {
   id: number; mine: boolean; voice: boolean; at: string;
@@ -20,7 +21,9 @@ const STATUS = `case when m.status = 'working' and m.worked_at < now() - interva
 
 export async function findPerson(username: string): Promise<Peer | null> {
   const rows = await query<Peer>(
-    `select id, username, name, language from "user" where username = $1 and language is not null and gender is not null`,
+    `select u.id, u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo
+     from "user" u left join avatar av on av.user_id = u.id
+     where u.username = $1 and u.language is not null and u.gender is not null`,
     [username.trim().replace(/^@/, "").toLowerCase()],
   );
   return rows[0] ?? null;
@@ -50,7 +53,7 @@ export async function decline(me: Me, peer: Peer) {
 
 export async function home(me: Me) {
   const people = await query<Person & { accepted: boolean; incoming: boolean; last: string | null; voice: boolean | null; at: string | null; unread: boolean }>(
-    `select u.username, u.name, u.language, c.accepted, c.requested_by <> $1 as incoming,
+    `select u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo, c.accepted, c.requested_by <> $1 as incoming,
        case when m.sender = $1 then m.original else coalesce(m.translated, m.original) end as last,
        m.voice, m.created_at as at,
        coalesce(m.sender <> $1 and m.id > coalesce(r.last_id, 0), false) as unread
@@ -58,6 +61,7 @@ export async function home(me: Me) {
      join "user" u on u.id = case when c.a = $1 then c.b else c.a end
      left join lateral (select * from message where a = c.a and b = c.b order by id desc limit 1) m on true
      left join read_mark r on r.reader = $1 and r.peer = u.id
+     left join avatar av on av.user_id = u.id
      where (c.a = $1 or c.b = $1) and u.username is not null and u.language is not null
      order by coalesce(m.created_at, c.created_at) desc`,
     [me.id],

@@ -30,6 +30,10 @@ Nobody can message you until you accept. Search needs the exact Tansa ID.
 
 English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia.
 
+## Profile
+
+Everyone gets an automatic avatar. You can replace it with a photo in Settings, where you also change your name, email, language, voice and password.
+
 ## Limits
 
 - Voice notes up to 29 seconds, text up to 500 characters
@@ -41,4 +45,4 @@ Voice calls, then a translated note in the sender's own voice (Sarvam voice clon
 
 ## Design
 
-White, ink `#1b1f16`, lemon green `#d3e65a`. Lemon is a fill, never text. Glass only on bars that content scrolls behind. Anek, because it has a matching design for every script we support. Each contact's circle shows a letter from the script they read. Each message has two halves: your language on top, theirs below.
+White, ink `#1b1f16`, lemon green `#d3e65a`. Lemon is a fill, never text. Text on lemon is white. Glass only on bars that content scrolls behind. Anek, because it has a matching design for every script we support. Each contact's circle shows a letter from the script they read. Each message has two halves: your language on top, theirs below.

@@ -12,8 +12,21 @@ export function Logo() {
   );
 }
 
-export function Avatar({ language, small }: { language: Language; small?: boolean }) {
-  return <span className={small ? "avatar small" : "avatar"} aria-hidden="true">{LANGUAGES[language].letter}</span>;
+// The automatic avatar: the logo's speech shape, turned and coloured by the Tansa ID, holding a letter in the person's script.
+const SKINS = [["var(--fill)", "var(--lemon)"], ["var(--lemon)", "#fff"], ["var(--ink)", "var(--lemon)"]];
+
+export function Avatar({ username, language, photo, size = "" }: { username: string; language: Language; photo?: number | null; size?: "" | "small" | "large" }) {
+  const className = `avatar ${size}`;
+  if (photo) return <img className={className} src={`/api/avatar/${encodeURIComponent(username)}?v=${photo}`} alt="" />;
+  const hash = [...username].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) >>> 0, 0);
+  const [ground, shape] = SKINS[hash % SKINS.length];
+  return (
+    <svg className={shape === "var(--lemon)" ? `${className} on-lemon` : className} viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="50" fill={ground} />
+      <path d="M20 50a30 30 0 0 1 60 0 30 30 0 0 1-30 30H20z" fill={shape} transform={`rotate(${((hash >>> 3) % 4) * 90} 50 50)`} />
+      <text x="50" y="52" textAnchor="middle" dominantBaseline="central">{LANGUAGES[language].letter}</text>
+    </svg>
+  );
 }
 
 export function ProfileFields({ language = "en-IN", gender = "female" }: { language?: string; gender?: string }) {

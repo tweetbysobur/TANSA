@@ -32,7 +32,7 @@ export const auth = betterAuth({
     additionalFields: {
       language: { type: "string", required: false },
       gender: { type: "string", required: false },
-      // Added later on the You page. Not verified, so it is never used to sign in.
+      // Added later on the Settings page. Not verified, so it is never used to sign in.
       contactEmail: { type: "string", required: false },
     },
   },

@@ -43,3 +43,9 @@ create table if not exists read_mark (
   last_id bigint not null,
   primary key (reader, peer)
 );
+
+create table if not exists avatar (
+  user_id text primary key references "user"(id) on delete cascade,
+  data bytea not null,
+  updated_at timestamptz not null default now()
+);

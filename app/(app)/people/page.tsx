@@ -39,7 +39,7 @@ export default function Page() {
 
   const row = (p: Person, relation: Relation) => (
     <div key={p.username} className={relation === "received" ? "row ask" : "row"}>
-      <Avatar language={p.language} />
+      <Avatar username={p.username} language={p.language} photo={p.photo} />
       <span className="main"><b>{p.name}</b><span>@{p.username}, speaks {LANGUAGES[p.language].name}</span></span>
       {relation === "none" && <button className="button small" onClick={() => act(p, "connect")}>Connect</button>}
       {relation === "sent" && <button className="button small line" onClick={() => act(p, "decline")}>Cancel</button>}

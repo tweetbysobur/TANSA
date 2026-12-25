@@ -25,7 +25,7 @@ export default function Page() {
       )}
       {data?.chats.map((p) => (
         <Link key={p.username} className={p.unread ? "row unread" : "row"} href={`/chats/${p.username}`}>
-          <Avatar language={p.language} />
+          <Avatar username={p.username} language={p.language} photo={p.photo} />
           <span className="main"><b>{p.name}</b><span>{p.last ?? `Speaks ${LANGUAGES[p.language].name}`}</span></span>
           {p.unread ? <i className="pip" role="img" aria-label="Unread" /> : p.at && <time className="soft">{when(p.at)}</time>}
         </Link>

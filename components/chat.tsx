@@ -1,38 +1,58 @@
 "use client";
-import { ChevronLeft, Mic, Pause, Play, SendHorizontal, Square } from "lucide-react";
+import { ArrowUp, ChevronLeft, Mic, Pause, Play, Plus, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { api, postJson } from "../lib/api.ts";
 import type { Message, Person } from "../lib/chat.ts";
+import { GREETINGS, type Greeting } from "../lib/greetings.ts";
 import { LANGUAGES, type Language } from "../lib/languages.ts";
 import { usePoll } from "../lib/use-poll.ts";
 import { Avatar } from "./ui.tsx";
+import { Recorder, useRecorder } from "./recorder.tsx";
 
 type Chat = { peer: Person; messages: Message[] };
+type Side = "original" | "translated";
+
+const HOUR = 60 * 60 * 1000;
+
+/** "Thu, 17 Sep at 07:01", with the day in bold, as Messages writes it. */
+function Stamp({ at }: { at: string }) {
+  const date = new Date(at);
+  const today = date.toDateString() === new Date().toDateString();
+  return (
+    <p className="stamp">
+      <b>{today ? "Today" : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</b> at{" "}
+      {date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+    </p>
+  );
+}
+
+const Dots = ({ label }: { label: string }) => (
+  <span className="dots" role="status" aria-label={label}><i /><i /><i /></span>
+);
 
 export function ChatView({ username, language }: { username: string; language: Language }) {
   const url = `/api/chat/${encodeURIComponent(username)}`;
   const { data, setData, error } = usePoll<Chat>(url, 3);
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
-  const [state, setState] = useState<"idle" | "recording" | "sending">("idle");
+  const [sending, setSending] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [playing, setPlaying] = useState("");
-  const recorder = useRef<MediaRecorder | null>(null);
   const player = useRef<HTMLAudioElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  // Messages already there when the chat opens stay still. Later ones pop in.
+  const seen = useRef<Set<number> | null>(null);
+  if (data && !seen.current) seen.current = new Set(data.messages.map((m) => m.id));
+  const waited = useRef(new Set<number>());
+
   const last = data?.messages.at(-1);
   const lastState = `${last?.id}:${last?.status}`;
-
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [lastState]);
-  useEffect(() => () => {
-    const active = recorder.current;
-    if (!active) return;
-    active.onstop = null;
-    active.stream.getTracks().forEach((track) => track.stop());
-  }, []);
 
   async function send(request: () => Promise<{ messages: Message[] }>) {
-    setState("sending");
+    setSending(true);
     setNotice("");
     try {
       const { messages } = await request();
@@ -42,105 +62,138 @@ export function ChatView({ username, language }: { username: string; language: L
       setNotice((problem as Error).message);
       return false;
     } finally {
-      setState("idle");
+      setSending(false);
     }
   }
+
+  const recorder = useRecorder(
+    (note) => send(() => api(url, { method: "POST", headers: { "content-type": note.type.split(";")[0] }, body: note })),
+    setNotice,
+  );
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (state === "idle" && text.trim() && (await send(() => postJson(url, { text })))) setText("");
+    if (sending || !text.trim()) return;
+    const draft = text;
+    setText("");
+    field.current?.focus();
+    if (!(await send(() => postJson(url, { text: draft })))) setText(draft);
   }
 
-  async function record() {
-    if (recorder.current) return recorder.current.stop();
-    setNotice("");
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      return setNotice("Allow microphone access, then tap again.");
-    }
-    const chunks: Blob[] = [];
-    const active = new MediaRecorder(stream, { audioBitsPerSecond: 64000 });
-    const limit = setTimeout(() => active.stop(), 29000);
-    active.ondataavailable = (event) => chunks.push(event.data);
-    active.onstop = () => {
-      clearTimeout(limit);
-      stream.getTracks().forEach((track) => track.stop());
-      recorder.current = null;
-      const body = new Blob(chunks, { type: active.mimeType });
-      send(() => api(url, { method: "POST", headers: { "content-type": active.mimeType.split(";")[0] }, body }));
-    };
-    active.start();
-    recorder.current = active;
-    setState("recording");
+  function greet(greeting: Greeting) {
+    setMenu(false);
+    send(() => postJson(url, { greeting }));
   }
 
-  function play(id: number, side: "original" | "translated") {
+  function play(id: number, side: Side) {
     const audio = player.current!;
     const key = `${id}:${side}`;
     if (playing === key) return audio.pause();
     audio.src = `/api/audio/${id}?side=${side}`;
+    document.documentElement.style.removeProperty("--played");
     audio.play().then(() => setPlaying(key)).catch(() => setNotice("Could not play this note."));
   }
 
-  const PlayButton = ({ id, side, children }: { id: number; side: "original" | "translated"; children: string }) => (
-    <button className="play" onClick={() => play(id, side)}>
-      {playing === `${id}:${side}` ? <Pause size={18} fill="currentColor" aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
-      {children}
-    </button>
-  );
+  const playButton = (id: number, side: Side, label: string) => {
+    const on = playing === `${id}:${side}`;
+    return (
+      <button className={on ? "play on" : "play"} onClick={() => play(id, side)}>
+        <span className="disc">{on ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}</span>
+        {label}
+        {on && <span className="bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>}
+      </button>
+    );
+  };
 
   const name = LANGUAGES[language].name;
+  const list = data?.messages ?? [];
   return (
     <>
       <header className="bar chat">
         <Link className="icon" href="/chats" aria-label="Back to chats"><ChevronLeft size={26} strokeWidth={1.8} /></Link>
-        {data && <><Avatar small language={data.peer.language} /><div className="who"><h1>{data.peer.name}</h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
+        {data && <><Avatar size="small" username={data.peer.username} language={data.peer.language} photo={data.peer.photo} /><div className="who"><h1>{data.peer.name}</h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
       </header>
       <main className="thread">
         {!data && error && <p role="alert">{error}</p>}
         {data?.messages.length === 0 && <p className="soft center">Say good morning. {data.peer.name} will hear it in {LANGUAGES[data.peer.language].name}.</p>}
-        {data?.messages.map((m) => {
+        {list.map((m, i) => {
+          const before = list[i - 1];
+          const after = list[i + 1];
+          const stamp = !before || Date.parse(m.at) - Date.parse(before.at) > HOUR;
+          // The last bubble of a run from one person gets the tail.
+          const tail = !after || after.mine !== m.mine || Date.parse(after.at) - Date.parse(m.at) > HOUR;
+          const fresh = !seen.current?.has(m.id);
+          if (m.status === "working") waited.current.add(m.id);
+          const arrived = waited.current.has(m.id);
           // Your half on top, theirs below.
           const mineFirst = m.mine || !m.translated;
           const same = m.language === m.toLanguage;
-          const top = { text: mineFirst ? m.original : m.translated!, language: mineFirst ? m.language : m.toLanguage, side: mineFirst ? "original" as const : "translated" as const };
-          const bottom = { text: mineFirst ? m.translated : m.original, language: mineFirst ? m.toLanguage : m.language, side: mineFirst ? "translated" as const : "original" as const };
-          const hasAudio = (side: string) => (side === "original" ? m.voice : m.status === "ready");
+          const top = { text: mineFirst ? m.original : m.translated!, language: mineFirst ? m.language : m.toLanguage, side: (mineFirst ? "original" : "translated") as Side };
+          const bottom = { text: mineFirst ? m.translated : m.original, language: mineFirst ? m.toLanguage : m.language, side: (mineFirst ? "translated" : "original") as Side };
+          const hasAudio = (side: Side) => (side === "original" ? m.voice : m.status === "ready");
           return (
-            <article key={m.id} className={m.mine ? "bubble mine" : "bubble"}>
-              <div>
-                <p lang={top.language}>{top.text}</p>
-                {hasAudio(top.side) && <PlayButton id={m.id} side={top.side}>{`Play in ${LANGUAGES[top.language].name}`}</PlayButton>}
-              </div>
-              {!same && (
-                <div className="other">
-                  {bottom.text ? <p lang={bottom.language}>{bottom.text}</p>
-                    : m.status === "failed" ? <button className="play" onClick={() => api(`/api/messages/${m.id}/retry`, { method: "POST" }).catch((e) => setNotice(e.message))}>Not translated. Try again</button>
-                    : <p>Translating to {LANGUAGES[m.toLanguage].name}…</p>}
-                  {bottom.text && hasAudio(bottom.side) && <PlayButton id={m.id} side={bottom.side}>{`Play in ${LANGUAGES[bottom.language].name}`}</PlayButton>}
+            <Fragment key={m.id}>
+              {stamp && <Stamp at={m.at} />}
+              <article className={["bubble", m.mine && "mine", tail && "tail", fresh && "pop"].filter(Boolean).join(" ")}>
+                <div>
+                  <p lang={top.language}>{top.text}</p>
+                  {hasAudio(top.side) && playButton(m.id, top.side, `Play in ${LANGUAGES[top.language].name}`)}
                 </div>
-              )}
-            </article>
+                {!same && (
+                  <div className="other">
+                    {bottom.text ? (
+                      <div className={arrived ? "reveal" : undefined}>
+                        <p lang={bottom.language}>{bottom.text}</p>
+                        {hasAudio(bottom.side) && playButton(m.id, bottom.side, `Play in ${LANGUAGES[bottom.language].name}`)}
+                      </div>
+                    ) : m.status === "failed" ? (
+                      <button className="play" onClick={() => api(`/api/messages/${m.id}/retry`, { method: "POST" }).catch((e) => setNotice(e.message))}>Not translated. Try again</button>
+                    ) : (
+                      <Dots label={`Translating to ${LANGUAGES[m.toLanguage].name}`} />
+                    )}
+                  </div>
+                )}
+              </article>
+            </Fragment>
           );
         })}
+        {sending && <div className="bubble mine tail pop pending"><Dots label="Sending" /></div>}
         <div ref={end} className="end" />
       </main>
+
+      {menu && <button className="scrim" aria-label="Close quick messages" onClick={() => setMenu(false)} />}
       <div className="composer">
         {notice && <p role="alert" className="notice">{notice}</p>}
-        <form className="dock glass" onSubmit={submit}>
-          {state === "recording"
-            ? <span className="status" role="status">Listening. Tap to send.</span>
-            : <input aria-label="Message" value={text} maxLength={500} disabled={state === "sending"} onChange={(e) => setText(e.target.value)} placeholder={state === "sending" ? "Sending…" : `Message in ${name}`} />}
-          {text.trim() && state !== "recording"
-            ? <button className="round" aria-label="Send" disabled={state === "sending"}><SendHorizontal size={22} strokeWidth={1.8} /></button>
-            : <button type="button" className={state === "recording" ? "round live" : "round"} aria-label={state === "recording" ? "Stop and send" : `Record in ${name}`} disabled={state === "sending" || !data} onClick={record}>
-                {state === "recording" ? <Square size={18} fill="currentColor" /> : <Mic size={24} strokeWidth={1.8} />}
-              </button>}
-        </form>
+        {menu && (
+          <div className="quick glass" role="menu" aria-label="Quick messages" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
+            {Object.entries(GREETINGS).map(([id, label], i) => (
+              <button key={id} role="menuitem" autoFocus={i === 0} style={{ animationDelay: `${i * 35}ms` }} onClick={() => greet(id as Greeting)}>{label}</button>
+            ))}
+          </div>
+        )}
+        {recorder.active ? <Recorder {...recorder} /> : (
+          <form className="dock" onSubmit={submit}>
+            <button type="button" className={menu ? "plus glass open" : "plus glass"} aria-label="Quick messages" aria-expanded={menu} disabled={!data || sending} onClick={() => setMenu(!menu)}>
+              <Plus size={26} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+            <div className="pill glass">
+              <input ref={field} aria-label="Message" value={text} maxLength={500} enterKeyHint="send" onFocus={() => setMenu(false)} onChange={(e) => setText(e.target.value)} placeholder={`Message in ${name}`} />
+              {text.trim()
+                ? <button key="send" className="send" aria-label="Send" disabled={sending}><ArrowUp size={22} strokeWidth={2.4} /></button>
+                : <button key="mic" type="button" className="mic" aria-label={`Record in ${name}`} disabled={!data || sending} onClick={() => { setMenu(false); recorder.start(); }}><Mic size={24} strokeWidth={1.8} /></button>}
+            </div>
+          </form>
+        )}
       </div>
-      <audio ref={player} onPause={() => setPlaying("")} onEnded={() => setPlaying("")} />
+      <audio
+        ref={player}
+        onPause={() => setPlaying("")}
+        onEnded={() => setPlaying("")}
+        onTimeUpdate={(e) => {
+          const { currentTime, duration } = e.currentTarget;
+          if (Number.isFinite(duration) && duration) document.documentElement.style.setProperty("--played", String(currentTime / duration));
+        }}
+      />
     </>
   );
 }

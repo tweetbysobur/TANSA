@@ -1,5 +1,5 @@
 "use client";
-import { CircleUser, Languages, LogOut, Menu, MessageCircle, SquarePen, Users } from "lucide-react";
+import { LogOut, Menu, MessageCircle, Settings, SquarePen, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
@@ -14,7 +14,7 @@ export const useHome = () => useContext(HomeContext)!;
 const TABS = [
   { href: "/chats", label: "Chats", Icon: MessageCircle },
   { href: "/people", label: "People", Icon: Users },
-  { href: "/you", label: "You", Icon: CircleUser },
+  { href: "/settings", label: "Settings", Icon: Settings },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -39,7 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </>
       )}
       <div className="bottom">
-        <Link className="item" href="/you"><Languages size={22} strokeWidth={1.8} aria-hidden="true" />Language and voice</Link>
+        <Link className="item" href="/settings"><Settings size={22} strokeWidth={1.8} aria-hidden="true" />Settings</Link>
         <button className="item" onClick={async () => { await authClient.signOut(); location.assign("/signin"); }}>
           <LogOut size={22} strokeWidth={1.8} aria-hidden="true" />Sign out
         </button>
