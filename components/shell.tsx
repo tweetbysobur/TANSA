@@ -7,6 +7,7 @@ import { authClient } from "../lib/auth-client.ts";
 import type { Home } from "../lib/chat.ts";
 import { takeInvite } from "../lib/invite.ts";
 import { usePoll } from "../lib/use-poll.ts";
+import { ChatHistory } from "./chat-history.tsx";
 import { ShareId } from "./share-id.tsx";
 import { Logo } from "./ui.tsx";
 
@@ -39,12 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
   ));
   const extras = (
     <>
-      {Boolean(home.data?.chats.length) && (
-        <>
-          <p className="soft">Recent</p>
-          {home.data!.chats.slice(0, 5).map((p) => <Link key={p.username} className="item" href={`/chats/${p.username}`}>{p.name}</Link>)}
-        </>
-      )}
+      {home.data && <ChatHistory chats={home.data.chats} />}
       <div className="bottom">
         {home.data && <ShareId username={home.data.me} className="item">Share my Tansa ID</ShareId>}
         <Link className="item" href="/settings"><Settings size={22} strokeWidth={1.8} aria-hidden="true" />Settings</Link>

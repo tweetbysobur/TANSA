@@ -233,3 +233,15 @@ label input:focus-visible, label select:focus-visible { outline: 2px solid var(-
 .email-status { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0; color: var(--mute); }
 p.email-status { justify-content: flex-start; color: var(--accent); gap: 0.4rem; }
 .email-status .button { flex: none; }
+
+.drawer .side { height: 100%; }
+.history { flex: 1; min-height: 6rem; display: flex; flex-direction: column; margin-top: 1.25rem; }
+.history .search { flex: none; height: 46px; }
+.past { flex: 1; min-height: 0; overflow-y: auto; margin-top: 0.5rem; }
+.past > a { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 4px 0.55rem 0; }
+.past > a > span { flex: 1; min-width: 0; display: grid; }
+.past b, .past small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.past small { color: var(--mute); font-size: 0.95rem; }
+.past p { margin-top: 0.75rem; }
+.past p a { font-weight: 600; text-decoration: underline; text-decoration-color: var(--lemon); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.side .bottom { padding-top: 0.75rem; border-top: 1px solid var(--line); }
