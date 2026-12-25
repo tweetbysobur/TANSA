@@ -10,7 +10,7 @@ You want to talk to family who speak another language. Copying messages into a t
 
 ## How it works
 
-1. You create an account with a username. That is your Tansa ID.
+1. You sign up with Google, or with a username and password. The username is your Tansa ID. Email is optional and can be added later.
 2. You pick the language you speak and a voice.
 3. You search a relative's Tansa ID and send a connect request.
 4. They accept, and you chat by voice or text.

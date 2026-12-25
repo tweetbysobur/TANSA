@@ -34,14 +34,14 @@ function Google() {
         </svg>
         Continue with Google
       </button>
-      <p className="soft center">or use your email</p>
+      <p className="soft center">or use a username</p>
     </>
   );
 }
 
 export function SignUp({ google }: { google: boolean }) {
-  const form = useForm(({ username, email, password, language, gender }) =>
-    authClient.signUp.email({ name: username, username, email, password, language, gender }));
+  const form = useForm(({ username, password, language, gender }) =>
+    authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
   return (
     <main className="entry">
       <Logo />
@@ -49,7 +49,6 @@ export function SignUp({ google }: { google: boolean }) {
       {google && <Google />}
       <form onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
-        <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@email.com" required /></label>
         <label>Password<input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required /></label>
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
@@ -61,17 +60,15 @@ export function SignUp({ google }: { google: boolean }) {
 }
 
 export function SignIn({ google }: { google: boolean }) {
-  const form = useForm(({ who, password }) =>
-    who.includes("@") && !who.startsWith("@")
-      ? authClient.signIn.email({ email: who, password })
-      : authClient.signIn.username({ username: who.replace(/^@/, ""), password }));
+  const form = useForm(({ username, password }) =>
+    authClient.signIn.username({ username: username.trim().replace(/^@/, ""), password }));
   return (
     <main className="entry">
       <Logo />
       <h1>Welcome back.</h1>
       {google && <Google />}
       <form onSubmit={form.onSubmit}>
-        <label>Tansa ID or email<input name="who" autoComplete="username" autoCapitalize="none" required /></label>
+        <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>

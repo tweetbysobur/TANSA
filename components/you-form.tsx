@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client.ts";
 import { ProfileFields } from "./ui.tsx";
 
-export function YouForm({ name, username, language, gender }: { name: string; username: string; language: string; gender: string }) {
+export function YouForm({ name, username, language, gender, contactEmail }: { name: string; username: string; language: string; gender: string; contactEmail: string }) {
   const router = useRouter();
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
@@ -29,6 +29,7 @@ export function YouForm({ name, username, language, gender }: { name: string; us
       </div>
       <form onSubmit={save} onChange={() => setNotice("")}>
         <label>Name<input name="name" defaultValue={name} maxLength={40} required /></label>
+        <label>Email (optional)<input name="contactEmail" type="email" autoComplete="email" placeholder="you@gmail.com" defaultValue={contactEmail} maxLength={255} /></label>
         <ProfileFields language={language} gender={gender} />
         <button className="button">Save</button>
         {notice && <p role="status" className="soft center">{notice}</p>}
