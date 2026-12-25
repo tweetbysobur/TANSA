@@ -155,7 +155,8 @@ aside.side { display: none; }
   .page { padding-top: 2.5rem; }
   .composer { left: max(17rem, calc(17rem + (100vw - 57rem) / 2)); right: auto; width: 40rem; max-width: calc(100vw - 17rem); margin: 0; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; }
+  .late { animation: late 0s 6s backwards !important; } }
 .row.ask { flex-wrap: wrap; }
 .row.ask .main { flex-basis: 60%; }
 .row.ask .button { flex: 1; }
@@ -197,3 +198,5 @@ aside.side { display: none; }
 .bubble.mine .play.on .disc { background: conic-gradient(var(--on-lemon) calc(var(--played, 0) * 1turn), rgb(255 255 255 / 0.35) 0); }
 .bubble.mine .dots i, .bubble.mine .bars i { background: var(--on-lemon); }
 .avatar.on-lemon text { fill: var(--on-lemon); }
+.late { animation: late 0s 6s backwards; }
+@keyframes late { from { visibility: hidden; } }

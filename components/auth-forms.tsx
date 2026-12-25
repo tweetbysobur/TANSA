@@ -42,6 +42,10 @@ function Google() {
   );
 }
 
+// Shown only if the scripts are still not here after a few seconds.
+const Waiting = ({ ready }: { ready: boolean }) =>
+  ready ? null : <p className="soft center late" role="status">Slow connection, still loading. If the button stays faded, refresh the page.</p>;
+
 export function SignUp({ google }: { google: boolean }) {
   const form = useForm(({ username, password, language, gender }) =>
     authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
@@ -56,6 +60,7 @@ export function SignUp({ google }: { google: boolean }) {
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
+        <Waiting ready={form.ready} />
       </form>
       <p className="soft center">Have an account? <Link href="/signin">Sign in</Link></p>
     </main>
@@ -75,6 +80,7 @@ export function SignIn({ google }: { google: boolean }) {
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
+        <Waiting ready={form.ready} />
       </form>
       <p className="soft center">New here? <Link href="/">Create account</Link></p>
     </main>
@@ -93,6 +99,7 @@ export function Welcome() {
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={!form.ready || form.busy}>Continue</button>
+        <Waiting ready={form.ready} />
       </form>
     </main>
   );
