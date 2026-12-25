@@ -7,6 +7,7 @@ import { authClient } from "../lib/auth-client.ts";
 import { LANGUAGES, type Gender, type Language } from "../lib/languages.ts";
 import { squarePhoto } from "../lib/photo.ts";
 import { PasswordInput } from "./password-input.tsx";
+import { ShareId } from "./share-id.tsx";
 import { useHome } from "./shell.tsx";
 import { Avatar } from "./ui.tsx";
 
@@ -98,8 +99,9 @@ export function Settings(me: Props) {
           {copied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.8} aria-hidden="true" />}
           <span className="sr">{copied ? "Copied" : "Copy your Tansa ID"}</span>
         </button>
+        <ShareId username={me.username} className="button share" />
         <div className="actions">
-          <button className="button small" disabled={uploading} onClick={() => picker.current?.click()}>
+          <button className="button small line" disabled={uploading} onClick={() => picker.current?.click()}>
             {uploading ? "Uploading…" : me.photo ? "Change photo" : "Upload photo"}
           </button>
           {me.photo && <button className="button small line" disabled={uploading} onClick={removePhoto}>Remove</button>}

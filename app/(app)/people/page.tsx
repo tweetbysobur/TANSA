@@ -1,7 +1,7 @@
 "use client";
 import { Search } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useHome } from "../../../components/shell.tsx";
 import { Avatar } from "../../../components/ui.tsx";
 import { api, postJson } from "../../../lib/api.ts";
@@ -13,9 +13,7 @@ export default function Page() {
   const [found, setFound] = useState<(Person & { relation: Relation }) | null>(null);
   const [notice, setNotice] = useState("");
 
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const id = String(new FormData(event.currentTarget).get("id")).trim();
+  const find = useCallback(async (id: string) => {
     if (!id) return;
     setFound(null);
     setNotice("");
@@ -24,6 +22,14 @@ export default function Page() {
     } catch (problem) {
       setNotice((problem as Error).message);
     }
+  }, []);
+
+  // Arriving from an invite link, with the sender's ID in the address.
+  useEffect(() => { find(new URLSearchParams(location.search).get("id") ?? ""); }, [find]);
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    find(String(new FormData(event.currentTarget).get("id")).trim());
   }
 
   async function act(person: Person, action: "connect" | "decline") {

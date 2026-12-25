@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useHome } from "../../../components/shell.tsx";
+import { ShareId } from "../../../components/share-id.tsx";
 import { Avatar } from "../../../components/ui.tsx";
 import { LANGUAGES } from "../../../lib/languages.ts";
 
@@ -21,6 +22,7 @@ export default function Page() {
         <div className="empty">
           <p>Connect with family by their Tansa ID, then send your first message.</p>
           <Link className="button" href="/people">Find family</Link>
+          <ShareId username={data.me} className="button line" />
         </div>
       )}
       {data?.chats.map((p) => (

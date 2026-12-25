@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client.ts";
 import { PasswordInput } from "./password-input.tsx";
+import { keepInvite } from "../lib/invite.ts";
 import { ID_RULES, Logo, ProfileFields } from "./ui.tsx";
 
 type Result = { error: { message?: string } | null };
@@ -12,7 +13,7 @@ function useForm(run: (values: Record<string, string>) => Promise<Result>) {
   const [busy, setBusy] = useState(false);
   // Before the script loads, a submit would be a plain browser request with the password in the address.
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  useEffect(() => { keepInvite(); setReady(true); }, []);
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
@@ -57,7 +58,7 @@ export function SignUp({ google }: { google: boolean }) {
   return (
     <main className="entry">
       <Logo />
-      <h1>Talk to family in their language.</h1>
+      <h1>Talk to family in <span className="accent">their language.</span></h1>
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
@@ -79,7 +80,7 @@ export function SignIn({ google }: { google: boolean }) {
   return (
     <main className="entry">
       <Logo />
-      <h1>Welcome back.</h1>
+      <h1>Welcome <span className="accent">back.</span></h1>
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required /></label>
@@ -99,7 +100,7 @@ export function Welcome() {
   return (
     <main className="entry">
       <Logo />
-      <h1>Pick your Tansa ID.</h1>
+      <h1>Pick your <span className="accent">Tansa ID.</span></h1>
       <p className="soft">Family use it to find you.</p>
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" {...ID_RULES} /></label>

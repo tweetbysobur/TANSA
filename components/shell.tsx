@@ -1,14 +1,16 @@
 "use client";
 import { LogOut, Menu, MessageCircle, Settings, SquarePen, Users } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { authClient } from "../lib/auth-client.ts";
 import type { Home } from "../lib/chat.ts";
+import { takeInvite } from "../lib/invite.ts";
 import { usePoll } from "../lib/use-poll.ts";
+import { ShareId } from "./share-id.tsx";
 import { Logo } from "./ui.tsx";
 
-const HomeContext = createContext<{ data: Home | null; error: string; load: () => Promise<void> } | null>(null);
+const HomeContext = createContext<{ data: (Home & { me: string }) | null; error: string; load: () => Promise<void> } | null>(null);
 export const useHome = () => useContext(HomeContext)!;
 
 const TABS = [
@@ -19,9 +21,14 @@ const TABS = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const home = usePoll<Home>("/api/home", 8);
+  const home = usePoll<Home & { me: string }>("/api/home", 8);
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => menu.current?.close(), [path]);
+  const router = useRouter();
+  useEffect(() => {
+    const invite = takeInvite();
+    if (invite) router.replace(`/people?id=${invite}`);
+  }, [router]);
 
   const waiting = home.data?.received.length ?? 0;
   const tabs = TABS.map(({ href, label, Icon }) => (
@@ -39,6 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </>
       )}
       <div className="bottom">
+        {home.data && <ShareId username={home.data.me} className="item">Share my Tansa ID</ShareId>}
         <Link className="item" href="/settings"><Settings size={22} strokeWidth={1.8} aria-hidden="true" />Settings</Link>
         <button className="item" onClick={async () => { await authClient.signOut(); location.assign("/signin"); }}>
           <LogOut size={22} strokeWidth={1.8} aria-hidden="true" />Sign out
