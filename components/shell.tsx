@@ -51,13 +51,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <HomeContext.Provider value={home}>
       <aside className="side"><Link href="/chats"><Logo /></Link><nav aria-label="Main">{tabs}</nav>{extras}</aside>
-      <dialog ref={menu} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current?.close()}>
+      <dialog ref={menu} tabIndex={-1} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current?.close()}>
         <div className="side"><Logo />{extras}</div>
       </dialog>
       <div className="stage">
         {!inChat && (
           <header className="bar">
-            <button className="icon" aria-label="Open menu" onClick={() => menu.current?.showModal()}><Menu size={24} strokeWidth={1.8} /></button>
+            <button className="icon" aria-label="Open menu" onClick={() => { menu.current?.showModal(); menu.current?.focus(); }}><Menu size={24} strokeWidth={1.8} /></button>
             <Link href="/chats"><Logo /></Link>
             {path === "/chats" ? <Link className="icon" href="/people" aria-label="New chat"><SquarePen size={22} strokeWidth={1.8} /></Link> : <span className="icon" />}
           </header>

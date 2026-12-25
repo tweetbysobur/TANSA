@@ -6,6 +6,7 @@ import { api } from "../lib/api.ts";
 import { authClient } from "../lib/auth-client.ts";
 import { LANGUAGES, type Gender, type Language } from "../lib/languages.ts";
 import { squarePhoto } from "../lib/photo.ts";
+import { PasswordInput } from "./password-input.tsx";
 import { useHome } from "./shell.tsx";
 import { Avatar } from "./ui.tsx";
 
@@ -146,8 +147,8 @@ export function Settings(me: Props) {
           </div>
           {changing && (
             <form method="post" className="group" onSubmit={changePassword}>
-              <label className="field"><span>Current</span><input name="current" type="password" autoComplete="current-password" required autoFocus /></label>
-              <label className="field"><span>New</span><input name="next" type="password" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" required /></label>
+              <label className="field"><span>Current</span><PasswordInput name="current" autoComplete="current-password" required autoFocus /></label>
+              <label className="field"><span>New</span><PasswordInput name="next" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" required /></label>
               <button className="button">Update password</button>
             </form>
           )}

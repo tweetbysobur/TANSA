@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client.ts";
+import { PasswordInput } from "./password-input.tsx";
 import { ID_RULES, Logo, ProfileFields } from "./ui.tsx";
 
 type Result = { error: { message?: string } | null };
@@ -60,7 +61,7 @@ export function SignUp({ google }: { google: boolean }) {
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
-        <label>Password<input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required /></label>
+        <label>Password<PasswordInput name="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required /></label>
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
@@ -82,7 +83,7 @@ export function SignIn({ google }: { google: boolean }) {
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required /></label>
-        <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+        <label>Password<PasswordInput name="password" autoComplete="current-password" required /></label>
         {form.error && <p role="alert" className="error">{form.error}</p>}
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
         <Waiting ready={form.ready} />
