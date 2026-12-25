@@ -49,3 +49,13 @@ create table if not exists avatar (
   data bytea not null,
   updated_at timestamptz not null default now()
 );
+
+create table if not exists email_check (
+  user_id text primary key references "user"(id) on delete cascade,
+  email text not null,
+  token_hash text,
+  expires_at timestamptz not null,
+  verified_at timestamptz,
+  sent_at timestamptz not null default now(),
+  sends int not null default 1
+);

@@ -6,6 +6,7 @@ import { api } from "../lib/api.ts";
 import { authClient } from "../lib/auth-client.ts";
 import { LANGUAGES, type Gender, type Language } from "../lib/languages.ts";
 import { squarePhoto } from "../lib/photo.ts";
+import { EmailStatus } from "./email-status.tsx";
 import { PasswordInput } from "./password-input.tsx";
 import { ShareId } from "./share-id.tsx";
 import { useHome } from "./shell.tsx";
@@ -134,6 +135,7 @@ export function Settings(me: Props) {
         <label className="field"><span>Name</span><input name="name" defaultValue={me.name} maxLength={40} required autoComplete="name" /></label>
         <label className="field"><span>Email</span><input name="contactEmail" type="email" defaultValue={me.contactEmail} placeholder="Add your email" maxLength={255} autoComplete="email" /></label>
         {dirty && <button className="button">Save changes</button>}
+        <EmailStatus email={me.contactEmail} />
       </form>
 
       <h2>Language and voice</h2>

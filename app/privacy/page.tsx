@@ -26,6 +26,7 @@ export default function Page() {
       <h2>Who else handles it</h2>
       <ul>
         <li><a href="https://www.sarvam.ai/privacy-policy">Sarvam AI</a> receives your voice notes and message text to transcribe, translate and speak them.</li>
+        <li><a href="https://resend.com/legal/privacy-policy">Resend</a> receives your email address to send the verification link.</li>
         <li><a href="https://vercel.com/legal/privacy-policy">Vercel</a> hosts the app.</li>
         <li><a href="https://neon.com/privacy-policy">Neon</a> hosts the database, in the United States.</li>
         <li><a href="https://policies.google.com/privacy">Google</a>, only if you choose to sign in with Google.</li>
