@@ -16,7 +16,7 @@ You want to talk to family who speak another language. Copying messages into a t
 4. They accept, and you chat by voice or text.
 5. Every message reaches them as text and voice in their language. Replies come back in yours.
 
-Nobody can message you until you accept. Search needs the exact Tansa ID.
+Nobody can message you until you accept. People shows everyone with an account. Search by name or Tansa ID.
 
 ## Sarvam products
 
@@ -32,7 +32,7 @@ English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, P
 
 ## Profile
 
-Everyone gets an automatic avatar. You can replace it with a photo in Settings, where you also change your name, email, language, voice and password.
+Everyone gets an automatic cartoon avatar. You can replace it with a photo in Settings, where you also change your name, email, language, voice and password.
 
 ## Limits
 

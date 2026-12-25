@@ -25,6 +25,7 @@ export function Settings(me: Props) {
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [picking, setPicking] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -59,10 +60,20 @@ export function Settings(me: Props) {
     }
   }
 
+  async function pick(character: number) {
+    try {
+      await api("/api/avatar", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ character }) });
+      setPicking(false);
+      saved("Avatar updated");
+    } catch (problem) {
+      failed((problem as Error).message);
+    }
+  }
+
   async function removePhoto() {
     try {
       await api("/api/avatar", { method: "DELETE" });
-      saved("Photo removed");
+      saved("Avatar reset");
     } catch (problem) {
       failed((problem as Error).message);
     }
@@ -90,7 +101,7 @@ export function Settings(me: Props) {
 
       <section className="profile" aria-label="Your profile">
         <button className="photo" aria-label="Choose a photo" disabled={uploading} onClick={() => picker.current?.click()}>
-          <Avatar username={me.username} language={me.language} photo={me.photo} size="large" />
+          <Avatar username={me.username} photo={me.photo} size="large" />
         </button>
         <input ref={picker} type="file" accept="image/*" hidden onChange={upload} />
         <p className="display">{me.name}</p>
@@ -102,10 +113,20 @@ export function Settings(me: Props) {
         <ShareId username={me.username} className="button share" />
         <div className="actions">
           <button className="button small line" disabled={uploading} onClick={() => picker.current?.click()}>
-            {uploading ? "Uploading…" : me.photo ? "Change photo" : "Upload photo"}
+            {uploading ? "Uploading…" : "Upload photo"}
           </button>
-          {me.photo && <button className="button small line" disabled={uploading} onClick={removePhoto}>Remove</button>}
+          <button className="button small line" aria-expanded={picking} onClick={() => setPicking(!picking)}>Change avatar</button>
+          {me.photo && <button className="button small line" disabled={uploading} onClick={removePhoto}>Reset</button>}
         </div>
+        {picking && (
+          <div className="choices" role="group" aria-label="Choose an avatar">
+            {Array.from({ length: 12 }, (_, n) => (
+              <button key={n} aria-label={`Avatar ${n + 1}`} onClick={() => pick(n)}>
+                <img src={`/api/avatar/${encodeURIComponent(me.username)}?c=${n}`} alt="" />
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       <h2>Profile</h2>

@@ -1,14 +1,8 @@
-import { connect, decline, findPerson, relation } from "../../../lib/chat.ts";
+import { connect, decline, directory, findPerson, relation } from "../../../lib/chat.ts";
 import { Fail, route } from "../../../lib/http.ts";
 
-// Exact Tansa ID only, so nobody can browse the member list.
-export const GET = route(async (me, request) => {
-  const peer = await findPerson(new URL(request.url).searchParams.get("id") ?? "");
-  if (!peer) throw new Fail(404, "Nobody has that Tansa ID.");
-  if (peer.id === me.id) throw new Fail(400, "That is your own Tansa ID.");
-  const { id, ...person } = peer;
-  return { ...person, relation: await relation(me, peer) };
-});
+// Every signed-in person can see who else has an account.
+export const GET = route(async (me, request) => directory(me, new URL(request.url).searchParams.get("q") ?? ""));
 
 export const POST = route(async (me, request) => {
   const body = await request.json().catch(() => null);

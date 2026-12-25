@@ -29,3 +29,5 @@ Needs Node 22.18 or later and a Postgres database.
 Code: `lib/translate.ts` (steps), `lib/sarvam.ts` (API calls), `lib/chat.ts` (connections and messages).
 
 Next.js, Postgres on Neon, Better Auth, hosted on Vercel. Voice notes are stored in Postgres and only the two people in a chat can load them.
+
+Avatars: [DiceBear](https://www.dicebear.com) Avataaars, designed by Pablo Stanley.

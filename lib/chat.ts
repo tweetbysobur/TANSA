@@ -74,6 +74,21 @@ export async function home(me: Me) {
 }
 export type Home = Awaited<ReturnType<typeof home>>;
 
+/** Everyone with an account, newest first, narrowed by ID or name. */
+export async function directory(me: Me, search: string) {
+  return query<Person & { relation: Relation }>(
+    `select u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo,
+       case when c.a is null then 'none' when c.accepted then 'connected' when c.requested_by = $1 then 'sent' else 'received' end as relation
+     from "user" u
+     left join connection c on c.a in ($1, u.id) and c.b in ($1, u.id)
+     left join avatar av on av.user_id = u.id
+     where u.id <> $1 and u.username is not null and u.language is not null and u.gender is not null
+       and (strpos(u.username, $2) > 0 or strpos(lower(u.name), $2) > 0)
+     order by u.username = $2 desc, u."createdAt" desc limit 100`,
+    [me.id, search.trim().replace(/^@/, "").toLowerCase()],
+  );
+}
+
 export async function openChat(me: Me, username: string): Promise<Peer> {
   const peer = await findPerson(username);
   if (!peer || (await relation(me, peer)) !== "connected") throw new Fail(404, "You are not connected to this person.");

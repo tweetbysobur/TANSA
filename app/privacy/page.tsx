@@ -32,7 +32,7 @@ export default function Page() {
       </ul>
 
       <h2>Who can see it</h2>
-      <p>Only you and the person you chat with can open your messages and voice notes in the app. Anyone signed in who knows your exact username can see your name, language and photo. The person running Tansa has access to the database. Messages are not end-to-end encrypted.</p>
+      <p>Only you and the person you chat with can open your messages and voice notes in the app. Everyone signed in to Tansa can see your name, username, language and picture on the People page, and can send you a connection request. The person running Tansa has access to the database. Messages are not end-to-end encrypted.</p>
 
       <h2>How long we keep it</h2>
       <p>We keep it until you ask us to delete your account. You can remove your profile photo yourself in Settings.</p>

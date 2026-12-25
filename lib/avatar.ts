@@ -16,6 +16,14 @@ export async function savePhoto(userId: string, data: Buffer) {
   );
 }
 
+/** A chosen character is stored like a photo. Only the server draws it, so uploads stay JPEG only. */
+export async function saveCharacter(userId: string, svg: string) {
+  await query(
+    "insert into avatar (user_id, data) values ($1, $2) on conflict (user_id) do update set data = excluded.data, updated_at = now()",
+    [userId, Buffer.from(svg)],
+  );
+}
+
 export async function removePhoto(userId: string) {
   await query("delete from avatar where user_id = $1", [userId]);
 }

@@ -15,6 +15,10 @@
     "node": ">=22.18"
   },
   "dependencies": {
+    "@dicebear/adventurer": "9.4.3",
+    "@dicebear/avataaars": "9.4.3",
+    "@dicebear/core": "9.4.3",
+    "@dicebear/notionists": "9.4.3",
     "@fontsource-variable/anek-bangla": "^5.3.1",
     "@fontsource-variable/anek-devanagari": "^5.3.1",
     "@fontsource-variable/anek-gujarati": "^5.3.1",

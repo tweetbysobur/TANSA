@@ -111,7 +111,7 @@ export function ChatView({ username, language }: { username: string; language: L
     <>
       <header className="bar chat">
         <Link className="icon" href="/chats" aria-label="Back to chats"><ChevronLeft size={26} strokeWidth={1.8} /></Link>
-        {data && <><Avatar size="small" username={data.peer.username} language={data.peer.language} photo={data.peer.photo} /><div className="who"><h1>{data.peer.name}</h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
+        {data && <><Avatar size="small" username={data.peer.username} photo={data.peer.photo} /><div className="who"><h1>{data.peer.name}</h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
       </header>
       <main className="thread">
         {!data && error && <p role="alert">{error}</p>}
