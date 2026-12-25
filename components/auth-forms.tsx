@@ -46,6 +46,10 @@ function Google() {
 const Waiting = ({ ready }: { ready: boolean }) =>
   ready ? null : <p className="soft center late" role="status">Slow connection, still loading. If the button stays faded, refresh the page.</p>;
 
+const Agree = () => (
+  <p className="soft center small">By continuing you agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.</p>
+);
+
 export function SignUp({ google }: { google: boolean }) {
   const form = useForm(({ username, password, language, gender }) =>
     authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
@@ -63,6 +67,7 @@ export function SignUp({ google }: { google: boolean }) {
         <Waiting ready={form.ready} />
       </form>
       <p className="soft center">Have an account? <Link href="/signin">Sign in</Link></p>
+      <Agree />
     </main>
   );
 }
@@ -83,6 +88,7 @@ export function SignIn({ google }: { google: boolean }) {
         <Waiting ready={form.ready} />
       </form>
       <p className="soft center">New here? <Link href="/">Create account</Link></p>
+      <Agree />
     </main>
   );
 }

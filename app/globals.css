@@ -200,3 +200,12 @@ aside.side { display: none; }
 .avatar.on-lemon text { fill: var(--on-lemon); }
 .late { animation: late 0s 6s backwards; }
 @keyframes late { from { visibility: hidden; } }
+
+.small { font-size: 0.9rem; }
+.legal { max-width: 40rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1.75rem) 1.5rem calc(env(safe-area-inset-bottom) + 3rem); font-size: 1.0625rem; line-height: 1.55; }
+.legal h1 { margin: 2rem 0 0.4rem; }
+.legal h2 { margin: 1.9rem 0 0.4rem; }
+.legal p, .legal ul { margin-top: 0.6rem; }
+.legal ul { padding-left: 1.2rem; }
+.legal p a, .legal li a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.legal nav { display: flex; gap: 1.5rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-weight: 600; }
