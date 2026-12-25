@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client.ts";
 import { ID_RULES, Logo, ProfileFields } from "./ui.tsx";
 
@@ -9,6 +9,9 @@ type Result = { error: { message?: string } | null };
 function useForm(run: (values: Record<string, string>) => Promise<Result>) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Before the script loads, a submit would be a plain browser request with the password in the address.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
@@ -19,7 +22,7 @@ function useForm(run: (values: Record<string, string>) => Promise<Result>) {
     setError(result.error.message ?? "Something went wrong. Try again.");
     setBusy(false);
   };
-  return { error, busy, onSubmit };
+  return { error, ready, busy, onSubmit };
 }
 
 function Google() {
@@ -47,12 +50,12 @@ export function SignUp({ google }: { google: boolean }) {
       <Logo />
       <h1>Talk to family in their language.</h1>
       {google && <Google />}
-      <form onSubmit={form.onSubmit}>
+      <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
         <label>Password<input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength={8} required /></label>
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
-        <button className="button" disabled={form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
+        <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
       </form>
       <p className="soft center">Have an account? <Link href="/signin">Sign in</Link></p>
     </main>
@@ -67,11 +70,11 @@ export function SignIn({ google }: { google: boolean }) {
       <Logo />
       <h1>Welcome back.</h1>
       {google && <Google />}
-      <form onSubmit={form.onSubmit}>
+      <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         {form.error && <p role="alert" className="error">{form.error}</p>}
-        <button className="button" disabled={form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
+        <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
       </form>
       <p className="soft center">New here? <Link href="/">Create account</Link></p>
     </main>
@@ -85,11 +88,11 @@ export function Welcome() {
       <Logo />
       <h1>Pick your Tansa ID.</h1>
       <p className="soft">Family use it to find you.</p>
-      <form onSubmit={form.onSubmit}>
+      <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" {...ID_RULES} /></label>
         <div className="pair"><ProfileFields /></div>
         {form.error && <p role="alert" className="error">{form.error}</p>}
-        <button className="button" disabled={form.busy}>Continue</button>
+        <button className="button" disabled={!form.ready || form.busy}>Continue</button>
       </form>
     </main>
   );

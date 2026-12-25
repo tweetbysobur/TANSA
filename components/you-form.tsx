@@ -27,7 +27,7 @@ export function YouForm({ name, username, language, gender, contactEmail }: { na
           <Copy size={16} strokeWidth={1.8} aria-hidden="true" />{copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <form onSubmit={save} onChange={() => setNotice("")}>
+      <form method="post" onSubmit={save} onChange={() => setNotice("")}>
         <label>Name<input name="name" defaultValue={name} maxLength={40} required /></label>
         <label>Email (optional)<input name="contactEmail" type="email" autoComplete="email" placeholder="you@gmail.com" defaultValue={contactEmail} maxLength={255} /></label>
         <ProfileFields language={language} gender={gender} />
