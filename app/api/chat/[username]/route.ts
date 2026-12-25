@@ -1,0 +1,43 @@
+import { after } from "next/server";
+import { addMessage, checkLimit, messages, openChat, prepare } from "../../../../lib/chat.ts";
+import { Fail, route } from "../../../../lib/http.ts";
+import { speech } from "../../../../lib/sarvam.ts";
+import { hearNote } from "../../../../lib/translate.ts";
+
+export const maxDuration = 60;
+
+type Context = { params: Promise<{ username: string }> };
+const AUDIO = ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"];
+const MAX_AUDIO = 2 * 1024 * 1024;
+
+export const GET = route<Context>(async (me, _request, { params }) => {
+  const peer = await openChat(me, (await params).username);
+  return { peer: { username: peer.username, name: peer.name, language: peer.language }, messages: await messages(me, peer) };
+});
+
+export const POST = route<Context>(async (me, request, { params }) => {
+  const peer = await openChat(me, (await params).username);
+  await checkLimit(me);
+  const mime = (request.headers.get("content-type") ?? "").split(";")[0];
+  let id: number;
+  if (mime === "application/json") {
+    const body = await request.json().catch(() => null);
+    const text = typeof body?.text === "string" ? body.text.trim() : "";
+    if (!text) throw new Fail(400, "Write a message first.");
+    if (text.length > 500) throw new Fail(400, "Keep it under 500 characters.");
+    id = await addMessage(me, peer, { original: text, english: null });
+  } else {
+    if (!AUDIO.includes(mime)) throw new Fail(415, "This audio format is not supported.");
+    if (Number(request.headers.get("content-length") ?? 0) > MAX_AUDIO) throw new Fail(413, "That note is too large.");
+    const data = Buffer.from(await request.arrayBuffer());
+    if (!data.length || data.length > MAX_AUDIO) throw new Fail(400, "Record a note of up to 29 seconds.");
+    const heard = await hearNote(speech, data, mime, me.language).catch((error) => {
+      console.error("hear failed", error.statusCode, error.message);
+      throw new Fail(502, "Could not process your note. Try again.");
+    });
+    if (!heard.original) throw new Fail(422, "No speech heard. Try again.");
+    id = await addMessage(me, peer, heard, { mime, data });
+  }
+  after(() => prepare(id));
+  return { messages: await messages(me, peer) };
+});

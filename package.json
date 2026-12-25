@@ -1,17 +1,42 @@
 {
   "name": "tansa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Voice notes across languages",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node --test"
+    "dev": "next dev",
+    "build": "node scripts/migrate.ts && next build",
+    "start": "next start",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "dependencies": {
+    "@fontsource-variable/anek-bangla": "^5.3.1",
+    "@fontsource-variable/anek-devanagari": "^5.3.1",
+    "@fontsource-variable/anek-gujarati": "^5.3.1",
+    "@fontsource-variable/anek-gurmukhi": "^5.3.1",
+    "@fontsource-variable/anek-kannada": "^5.3.1",
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource-variable/anek-malayalam": "^5.3.1",
+    "@fontsource-variable/anek-odia": "^5.3.1",
+    "@fontsource-variable/anek-tamil": "^5.3.1",
+    "@fontsource-variable/anek-telugu": "^5.3.1",
+    "better-auth": "^1.7.32",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sarvamai": "^1.1.25"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
   }
 }

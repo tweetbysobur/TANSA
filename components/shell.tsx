@@ -1,0 +1,70 @@
+"use client";
+import { CircleUser, Languages, LogOut, Menu, MessageCircle, SquarePen, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { authClient } from "../lib/auth-client.ts";
+import type { Home } from "../lib/chat.ts";
+import { usePoll } from "../lib/use-poll.ts";
+import { Logo } from "./ui.tsx";
+
+const HomeContext = createContext<{ data: Home | null; error: string; load: () => Promise<void> } | null>(null);
+export const useHome = () => useContext(HomeContext)!;
+
+const TABS = [
+  { href: "/chats", label: "Chats", Icon: MessageCircle },
+  { href: "/people", label: "People", Icon: Users },
+  { href: "/you", label: "You", Icon: CircleUser },
+];
+
+export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  const home = usePoll<Home>("/api/home", 8);
+  const menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => menu.current?.close(), [path]);
+
+  const waiting = home.data?.received.length ?? 0;
+  const tabs = TABS.map(({ href, label, Icon }) => (
+    <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
+      <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+      <span>{label}{href === "/people" && waiting > 0 ? ` (${waiting})` : ""}</span>
+    </Link>
+  ));
+  const extras = (
+    <>
+      {Boolean(home.data?.chats.length) && (
+        <>
+          <p className="soft">Recent</p>
+          {home.data!.chats.slice(0, 5).map((p) => <Link key={p.username} className="item" href={`/chats/${p.username}`}>{p.name}</Link>)}
+        </>
+      )}
+      <div className="bottom">
+        <Link className="item" href="/you"><Languages size={22} strokeWidth={1.8} aria-hidden="true" />Language and voice</Link>
+        <button className="item" onClick={async () => { await authClient.signOut(); location.assign("/signin"); }}>
+          <LogOut size={22} strokeWidth={1.8} aria-hidden="true" />Sign out
+        </button>
+      </div>
+    </>
+  );
+  const inChat = /^\/chats\/./.test(path);
+
+  return (
+    <HomeContext.Provider value={home}>
+      <aside className="side"><Link href="/chats"><Logo /></Link><nav aria-label="Main">{tabs}</nav>{extras}</aside>
+      <dialog ref={menu} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current?.close()}>
+        <div className="side"><Logo />{extras}</div>
+      </dialog>
+      <div className="stage">
+        {!inChat && (
+          <header className="bar">
+            <button className="icon" aria-label="Open menu" onClick={() => menu.current?.showModal()}><Menu size={24} strokeWidth={1.8} /></button>
+            <Link href="/chats"><Logo /></Link>
+            {path === "/chats" ? <Link className="icon" href="/people" aria-label="New chat"><SquarePen size={22} strokeWidth={1.8} /></Link> : <span className="icon" />}
+          </header>
+        )}
+        {children}
+        {!inChat && <nav className="tabs glass" aria-label="Main">{tabs}</nav>}
+      </div>
+    </HomeContext.Provider>
+  );
+}

@@ -1,0 +1,45 @@
+create table if not exists connection (
+  a text not null references "user"(id) on delete cascade,
+  b text not null references "user"(id) on delete cascade,
+  requested_by text not null,
+  accepted boolean not null default false,
+  created_at timestamptz not null default now(),
+  primary key (a, b),
+  check (a < b)
+);
+create index if not exists connection_b on connection (b);
+
+create table if not exists message (
+  id bigint generated always as identity primary key,
+  a text not null,
+  b text not null,
+  sender text not null references "user"(id) on delete cascade,
+  voice boolean not null,
+  original text not null,
+  english text,
+  language text not null,
+  gender text not null,
+  to_language text not null,
+  translated text,
+  status text not null default 'working' check (status in ('working', 'ready', 'failed')),
+  worked_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  foreign key (a, b) references connection (a, b) on delete cascade
+);
+create index if not exists message_chat on message (a, b, id);
+create index if not exists message_sender on message (sender, created_at);
+
+create table if not exists audio (
+  message_id bigint not null references message(id) on delete cascade,
+  side text not null check (side in ('original', 'translated')),
+  mime text not null,
+  data bytea not null,
+  primary key (message_id, side)
+);
+
+create table if not exists read_mark (
+  reader text not null references "user"(id) on delete cascade,
+  peer text not null references "user"(id) on delete cascade,
+  last_id bigint not null,
+  primary key (reader, peer)
+);

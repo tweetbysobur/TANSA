@@ -1,83 +1,44 @@
 # Tansa
 
-Voice notes across languages. You speak your language. Your family hears theirs.
+A chat app for families who speak different languages. You speak yours. They hear theirs.
 
 Sarvam Year-End Hackathon, Resolution 06: Call Family More.
 
 ## Problem
 
-You want to talk to family who speak a different language. Typing and copying into a translator is slow. Some relatives do not type or read well.
-
-## User
-
-You live in Lagos and speak English. Your relative lives in India and speaks Hindi.
+You want to talk to family who speak another language. Copying messages into a translator is slow, and some relatives do not type or read well.
 
 ## How it works
 
-1. You create a family room, pick your language and share a link.
-2. Your relative opens the link and picks their language. No install, no password.
-3. You tap one button and speak. Tap again to send.
-4. Your relative sees the text in their language and can play it as voice.
-5. They reply the same way. You read and hear it in yours.
+1. You create an account with a username. That is your Tansa ID.
+2. You pick the language you speak and a voice.
+3. You search a relative's Tansa ID and send a connect request.
+4. They accept, and you chat by voice or text.
+5. Every message reaches them as text and voice in their language. Replies come back in yours.
+
+Nobody can message you until you accept. Search needs the exact Tansa ID.
 
 ## Sarvam products
 
 | Step | Product | Model |
 |---|---|---|
-| Speech to text | Saaras | saaras:v4 |
-| Translation | Mayura / Sarvam Translate | mayura:v1 |
-| Voice reply | Bulbul | bulbul:v4-flash |
-
-Speech to English uses Saaras `translate` mode. Speech in English to an Indian language uses Saaras `transcribe`, then Translate.
+| Speech to text, speech to English | Saaras | saaras:v4 |
+| Translation | Mayura | mayura:v1 |
+| Voice | Bulbul | bulbul:v4-flash |
 
 ## Languages
 
-English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia. Demo pair: English and Hindi.
+English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia.
 
-Hausa, Yoruba, Igbo and Pidgin are not supported.
+## Limits
 
-## v1, must work
+- Voice notes up to 29 seconds, text up to 500 characters
+- 100 messages per person per day
 
-- Room with a share link
-- Language choice per person
-- Tap to record, up to 29 seconds
-- Translated text and voice for each note
-- Replay the original voice
-- Phone layout with space for the status bar
+## Next
 
-## v2, if time allows
+Voice calls, then a translated note in the sender's own voice (Sarvam voice cloning, with consent).
 
-- Translated note in the sender's own voice (Sarvam voice cloning, beta, with consent)
-- Reminder: "You have not sent a note in 3 days"
+## Design
 
-## Roadmap only
-
-Live calls, group rooms, native apps.
-
-## Build rules
-
-- The Sarvam key stays on the server. Never in the browser or the repo.
-- Anyone with a room link can read the room, so links are long and random.
-- All code is written after Dec 25, 12 AM IST.
-- Commit every day.
-
-## Test before building
-
-- Saaras accuracy on a Nigerian English accent
-- Hindi translation quality, checked by a Hindi speaker
-- Phone browser recording on iPhone and Android
-
-## Dates (IST)
-
-- Dec 26: deployed skeleton, one note in, one translated note out
-- Dec 28: v1 complete
-- Dec 29: code freeze, demo video, README
-- Dec 30, 12 AM: deadline. Submit early on Dec 29.
-
-## Extra leaderboard points
-
-- Daily commits
-- Three Sarvam products in public code
-- Posts tagging @SarvamAI and @SarvamForDevs with #SarvamYearEndHackathon
-- Live link and demo video
-- Product feedback form (+10)
+White, ink `#1b1f16`, lemon green `#d3e65a`. Lemon is a fill, never text. Glass only on bars that content scrolls behind. Anek, because it has a matching design for every script we support. Each contact's circle shows a letter from the script they read. Each message has two halves: your language on top, theirs below.
