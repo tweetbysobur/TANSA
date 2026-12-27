@@ -6,6 +6,7 @@ https://tansa.abdulsobur.xyz
 
 Built for the Sarvam Year-End Hackathon, Resolution 06: Call Family More.
 
+Docs: https://tansa.abdulsobur.xyz/docs
 Privacy: https://tansa.abdulsobur.xyz/privacy
 Terms: https://tansa.abdulsobur.xyz/terms
 

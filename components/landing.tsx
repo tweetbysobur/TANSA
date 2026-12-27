@@ -19,7 +19,8 @@ export function Landing() {
         <Meadow now />
         <header>
           <Logo />
-          <Link href="/signin">Sign in</Link>
+          <nav aria-label="Main"><Link href="/docs">Docs</Link><a href="#how">How it works</a></nav>
+          <Link className="button small" href="/signin">Launch app</Link>
         </header>
         <main className="l-words">
           <h1>Speak yours. <span className="accent">They hear theirs.</span></h1>
@@ -37,8 +38,8 @@ export function Landing() {
         <img className="l-woman" src="/woman.webp" width={588} height={846} alt="An older Indian woman in a cream saree, laughing, with a phone in her hands" />
       </div>
 
-      <section className="l-inside" aria-labelledby="inside">
-        <h2 id="inside">One chat, two languages</h2>
+      <section className="l-inside" id="how" aria-labelledby="inside">
+        <h2 id="inside">How it works</h2>
         <AppTour />
       </section>
 
@@ -55,7 +56,7 @@ export function Landing() {
           </div>
           <nav aria-label="Footer">
             <div><h3>Tansa</h3><Link href="/join">Sign up</Link><Link href="/signin">Sign in</Link></div>
-            <div><h3>Help</h3><a href={CONTACT}>Contact</a><a href={CONTACT.replace("/issues", "")}>Source code</a></div>
+            <div><h3>Help</h3><Link href="/docs">Docs</Link><a href={CONTACT}>Contact</a><a href={CONTACT.replace("/issues", "")}>Source code</a></div>
             <div><h3>Legal</h3><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
           </nav>
           <p className="l-langs">{Object.values(LANGUAGES).map((l) => l.name).join(", ")}</p>
