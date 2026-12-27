@@ -1,11 +1,13 @@
 "use client";
-import { Check, ChevronRight, Copy, LogOut } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, Copy, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { api } from "../lib/api.ts";
 import { authClient } from "../lib/auth-client.ts";
+import { chime, readySound } from "../lib/chime.ts";
 import { LANGUAGES, type Gender, type Language } from "../lib/languages.ts";
 import { squarePhoto } from "../lib/photo.ts";
+import { SIGN_OUT, useConfirm, type Ask } from "./confirm.tsx";
 import { EmailStatus } from "./email-status.tsx";
 import { PasswordInput } from "./password-input.tsx";
 import { ShareId } from "./share-id.tsx";
@@ -23,106 +25,131 @@ export function Settings(me: Props) {
   const { load } = useHome();
   const [note, setNote] = useState<Note | null>(null);
   const [copied, setCopied] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [changing, setChanging] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [language, setLanguage] = useState(me.language);
+  const [gender, setGender] = useState(me.gender);
+  const { confirm, ask: open } = useConfirm();
   const picker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!note || note.bad) return;
-    const timer = setTimeout(() => setNote(null), 2500);
+    if (!note) return;
+    const timer = setTimeout(() => setNote(null), note.bad ? 6000 : 3500);
     return () => clearTimeout(timer);
   }, [note]);
 
-  const saved = (text = "Saved") => { setNote({ text }); router.refresh(); load(); };
-  const failed = (text = "Could not save. Try again.") => setNote({ text, bad: true });
+  const ask = (question: Ask) => { setNote(null); open(question); };
+  const tell = (text: string, bad = false) => { setNote({ text, bad }); chime(!bad); };
+  const saved = (text: string) => { tell(text); router.refresh(); load(); };
 
-  async function update(values: Record<string, string>) {
+  async function update(values: Record<string, string>, done: string) {
     const { error } = await authClient.updateUser(values);
-    if (error) return failed(error.message);
-    saved();
-    return true;
+    if (error) throw new Error(error.message);
+    saved(done);
   }
 
-  async function upload(event: ChangeEvent<HTMLInputElement>) {
+  async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    setUploading(true);
-    try {
-      const body = await squarePhoto(file).catch(() => { throw new Error("Could not read that image. Try another."); });
-      await api("/api/avatar", { method: "PUT", headers: { "content-type": "image/jpeg" }, body });
-      saved("Photo updated");
-    } catch (problem) {
-      failed((problem as Error).message);
-    } finally {
-      setUploading(false);
-    }
+    const body = await squarePhoto(file).catch(() => null);
+    if (!body) return tell("Could not read that image. Try another.", true);
+    const image = URL.createObjectURL(body);
+    ask({
+      title: "Use this photo?", text: "Everyone on Tansa will see it.", action: "Use photo", image, onClose: () => URL.revokeObjectURL(image),
+      run: async () => { await api("/api/avatar", { method: "PUT", headers: { "content-type": "image/jpeg" }, body }); saved("Photo updated"); },
+    });
   }
 
-  async function pick(character: number) {
-    try {
+  const chooseAvatar = (character: number) => ask({
+    title: "Use this avatar?", text: "Everyone on Tansa will see it.", action: "Use avatar", image: `/api/avatar/${encodeURIComponent(me.username)}?c=${character}`,
+    run: async () => {
       await api("/api/avatar", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ character }) });
       setPicking(false);
       saved("Avatar updated");
-    } catch (problem) {
-      failed((problem as Error).message);
-    }
-  }
+    },
+  });
 
-  async function removePhoto() {
-    try {
-      await api("/api/avatar", { method: "DELETE" });
-      saved("Avatar reset");
-    } catch (problem) {
-      failed((problem as Error).message);
-    }
-  }
+  const resetPhoto = () => ask({
+    title: "Go back to your first avatar?", text: "This removes the picture you use now.", action: "Reset", image: `/api/avatar/${encodeURIComponent(me.username)}?c=0`,
+    run: async () => { await api("/api/avatar", { method: "DELETE" }); saved("Avatar reset"); },
+  });
 
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (await update(Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>)) setDirty(false);
-  }
+  const chooseLanguage = (next: Language) => ask({
+    title: `Change your language to ${LANGUAGES[next].name}?`, text: `New messages will reach you in ${LANGUAGES[next].name}. Older messages stay as they are.`, action: "Change",
+    run: async () => { await update({ language: next }, `You now speak ${LANGUAGES[next].name}`); setLanguage(next); },
+  });
 
-  async function changePassword(event: FormEvent<HTMLFormElement>) {
+  const chooseVoice = (next: Gender) => ask({
+    title: `Use the ${next} voice?`, text: "Family will hear your new translated messages in this voice.", action: "Change",
+    run: async () => { await update({ gender: next }, `Voice changed to ${next}`); setGender(next); },
+  });
+
+  function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const { error } = await authClient.changePassword({
-      currentPassword: String(form.get("current")), newPassword: String(form.get("next")), revokeOtherSessions: true,
+    const name = String(form.get("name")).trim(), contactEmail = String(form.get("contactEmail")).trim();
+    const newName = name !== me.name, newEmail = contactEmail !== me.contactEmail;
+    if (!newName && !newEmail) return setDirty(false);
+    const changes = [
+      newName && `Your name becomes ${name}.`,
+      newEmail && (contactEmail ? `Your email becomes ${contactEmail}. You will need to verify it.` : "Your email will be removed."),
+    ];
+    ask({
+      title: "Save these changes?", text: changes.filter(Boolean).join(" "), action: "Save",
+      run: async () => {
+        await update({ name, contactEmail }, newName && newEmail ? "Name and email updated" : newName ? "Name updated" : contactEmail ? "Email updated" : "Email removed");
+        setDirty(false);
+      },
     });
-    if (error) return failed(error.message);
-    setChanging(false);
-    setNote({ text: "Password changed" });
   }
+
+  function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    ask({
+      title: "Change your password?", text: "Your other devices will be signed out.", action: "Change",
+      run: async () => {
+        const { error } = await authClient.changePassword({
+          currentPassword: String(form.get("current")), newPassword: String(form.get("next")), revokeOtherSessions: true,
+        });
+        if (error) throw new Error(error.code === "INVALID_PASSWORD" ? "Your current password is not right." : error.message);
+        setChanging(false);
+        tell("Password changed");
+      },
+    });
+  }
+
+  const signOut = () => ask({ ...SIGN_OUT, run: async () => { await authClient.signOut(); location.assign("/signin"); } });
 
   return (
     <main className="page settings">
       <h1>Settings</h1>
 
       <section className="profile" aria-label="Your profile">
-        <button className="photo" aria-label="Choose a photo" disabled={uploading} onClick={() => picker.current?.click()}>
+        <button className="photo" aria-label="Choose a photo" onClick={() => picker.current?.click()}>
           <Avatar username={me.username} photo={me.photo} size="large" />
         </button>
-        <input ref={picker} type="file" accept="image/*" hidden onChange={upload} />
+        <input ref={picker} type="file" accept="image/*" hidden onChange={choosePhoto} />
         <p className="display">{me.name}</p>
-        <button className="handle" onClick={async () => { await navigator.clipboard.writeText(me.username); setCopied(true); }}>
+        <button className="handle" onClick={async () => { readySound(); await navigator.clipboard.writeText(me.username); setCopied(true); tell("Tansa ID copied"); }}>
           @{me.username}
           {copied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.8} aria-hidden="true" />}
           <span className="sr">{copied ? "Copied" : "Copy your Tansa ID"}</span>
         </button>
         <ShareId username={me.username} className="button share" />
         <div className="actions">
-          <button className="button small line" disabled={uploading} onClick={() => picker.current?.click()}>
-            {uploading ? "Uploading…" : "Upload photo"}
+          <button className="button small line" onClick={() => picker.current?.click()}>
+            Upload photo
           </button>
           <button className="button small line" aria-expanded={picking} onClick={() => setPicking(!picking)}>Change avatar</button>
-          {me.photo && <button className="button small line" disabled={uploading} onClick={removePhoto}>Reset</button>}
+          {me.photo && <button className="button small line" onClick={resetPhoto}>Reset</button>}
         </div>
         {picking && (
           <div className="choices" role="group" aria-label="Choose an avatar">
             {Array.from({ length: 12 }, (_, n) => (
-              <button key={n} aria-label={`Avatar ${n + 1}`} onClick={() => pick(n)}>
+              <button key={n} aria-label={`Avatar ${n + 1}`} onClick={() => chooseAvatar(n)}>
                 <img src={`/api/avatar/${encodeURIComponent(me.username)}?c=${n}`} alt="" />
               </button>
             ))}
@@ -142,7 +169,7 @@ export function Settings(me: Props) {
       <div className="group">
         <label className="field">
           <span>I speak</span>
-          <select defaultValue={me.language} onChange={(e) => update({ language: e.target.value })}>
+          <select value={language} onChange={(e) => chooseLanguage(e.target.value as Language)}>
             {Object.entries(LANGUAGES).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
           </select>
         </label>
@@ -150,10 +177,10 @@ export function Settings(me: Props) {
           <legend className="sr">My translated voice</legend>
           <span aria-hidden="true">Voice</span>
           <span className="segment">
-            {(["female", "male"] as const).map((gender) => (
-              <label key={gender}>
-                <input type="radio" name="gender" value={gender} defaultChecked={me.gender === gender} onChange={() => update({ gender })} />
-                <span>{gender === "female" ? "Female" : "Male"}</span>
+            {(["female", "male"] as const).map((voice) => (
+              <label key={voice}>
+                <input type="radio" name="gender" value={voice} checked={gender === voice} onChange={() => chooseVoice(voice)} />
+                <span>{voice === "female" ? "Female" : "Male"}</span>
               </label>
             ))}
           </span>
@@ -180,11 +207,14 @@ export function Settings(me: Props) {
         </>
       )}
 
-      <button className="button line out" onClick={async () => { await authClient.signOut(); location.assign("/signin"); }}>
+      <button className="button line out" onClick={signOut}>
         <LogOut size={20} strokeWidth={1.8} aria-hidden="true" />Sign out
       </button>
 
-      <p role="status" className={note ? (note.bad ? "toast bad" : "toast") : "sr"}>{note?.text}</p>
+      {confirm}
+      <div role="status">
+        {note && <p className={note.bad ? "toast bad" : "toast"}>{note.bad ? <CircleAlert size={20} aria-hidden="true" /> : <Check size={20} strokeWidth={2.6} aria-hidden="true" />}{note.text}</p>}
+      </div>
     </main>
   );
 }

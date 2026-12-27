@@ -8,6 +8,7 @@ import type { Home } from "../lib/chat.ts";
 import { takeInvite } from "../lib/invite.ts";
 import { usePoll } from "../lib/use-poll.ts";
 import { ChatHistory } from "./chat-history.tsx";
+import { SIGN_OUT, useConfirm } from "./confirm.tsx";
 import { ShareId } from "./share-id.tsx";
 import { Logo } from "./ui.tsx";
 
@@ -25,6 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const home = usePoll<Home & { me: string }>("/api/home", 8);
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => menu.current?.close(), [path]);
+  const { confirm, ask } = useConfirm();
   const router = useRouter();
   useEffect(() => {
     const invite = takeInvite();
@@ -44,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="bottom">
         {home.data && <ShareId username={home.data.me} className="item">Share my Tansa ID</ShareId>}
         <Link className="item" href="/settings"><Settings size={22} strokeWidth={1.8} aria-hidden="true" />Settings</Link>
-        <button className="item" onClick={async () => { await authClient.signOut(); location.assign("/signin"); }}>
+        <button className="item" onClick={() => ask({ ...SIGN_OUT, run: async () => { await authClient.signOut(); location.assign("/signin"); } })}>
           <LogOut size={22} strokeWidth={1.8} aria-hidden="true" />Sign out
         </button>
       </div>
@@ -58,6 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <dialog ref={menu} tabIndex={-1} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current?.close()}>
         <div className="side"><Logo />{extras}</div>
       </dialog>
+      {confirm}
       <div className="stage">
         {!inChat && (
           <header className="bar">

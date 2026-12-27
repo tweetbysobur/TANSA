@@ -2,6 +2,7 @@
 import { BadgeCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api.ts";
+import { chime, readySound } from "../lib/chime.ts";
 
 type Status = { email: string; verified: boolean; canSend: boolean };
 
@@ -25,12 +26,15 @@ export function EmailStatus({ email }: { email: string }) {
   if (!status.canSend) return null;
 
   async function send() {
+    readySound();
     setBusy(true);
     try {
       await api("/api/email", { method: "POST" });
       setNote("Link sent. Check your inbox and spam folder.");
+      chime();
     } catch (error) {
       setNote((error as Error).message);
+      chime(false);
     } finally {
       setBusy(false);
     }

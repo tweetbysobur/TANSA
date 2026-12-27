@@ -150,7 +150,6 @@ aside.side { display: none; }
   .side nav a { display: flex; align-items: center; gap: 0.85rem; height: 48px; padding: 0 1rem; border-radius: 24px; font-size: 1.125rem; font-weight: 550; }
   .stage { padding-left: 0; margin-left: max(17rem, calc(17rem + (100vw - 57rem) / 2)); margin-right: 0; }
   .stage .tabs, .stage > .bar:not(.chat) { display: none; }
-  .toast { bottom: 1.5rem; }
   .page { padding-top: 2.5rem; }
   .composer { left: max(17rem, calc(17rem + (100vw - 57rem) / 2)); right: auto; width: 40rem; max-width: calc(100vw - 17rem); margin: 0; }
 }
@@ -185,7 +184,22 @@ aside.side { display: none; }
 .segment input:focus-visible + span { outline: 2px solid var(--ink); }
 .hint { margin-top: 0.5rem; color: var(--mute); font-size: 0.95rem; }
 .out { width: 100%; margin-top: 2.25rem; }
-.toast { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.5rem); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); padding: 0.65rem 1.1rem; border-radius: 22px; background: var(--ink); color: #fff; }
+.toast { position: fixed; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 0.75rem); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); min-height: 52px; padding: 0.7rem 1.35rem 0.6rem 1.1rem; display: flex; align-items: center; gap: 0.6rem; border-radius: 26px; background: var(--ink); color: #fff; font-weight: 600; box-shadow: 0 14px 34px -12px rgb(51 68 10 / 0.6); animation: drop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.toast svg { color: var(--lemon); margin-top: -2px; }
+.toast.bad svg { color: #fff; }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -140%); } }
+.confirm { margin: auto auto calc(env(safe-area-inset-bottom) + 0.75rem); width: min(26rem, 100vw - 1.5rem); max-width: none; border: 0; border-radius: 28px; padding: 0; background: #fff; color: inherit; }
+.confirm[open] { animation: lift 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.confirm::backdrop { background: rgb(51 68 10 / 0.45); }
+.confirm > div { padding: 1.75rem 1.5rem 1.5rem; display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
+.confirm .avatar { animation: none; margin-bottom: 0.5rem; }
+.confirm h2 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+.confirm p { max-width: 100%; color: var(--mute); overflow-wrap: anywhere; text-wrap: pretty; }
+.confirm .error { color: var(--red); }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; margin-top: 0.9rem; }
+.answers .button { padding-inline: 0.75rem; }
+@keyframes lift { from { opacity: 0; transform: translateY(24px); } }
+@media (min-width: 48rem) { .confirm { margin-bottom: auto; } }
 .toast.bad { background: var(--red); }
 
 /* Everything that sits on lemon green is white. */
