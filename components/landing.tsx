@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { LANGUAGES } from "../lib/languages.ts";
+import { AppTour } from "./app-tour.tsx";
+import { HearIt } from "./hear-it.tsx";
+import { CONTACT } from "./legal.tsx";
+import { Logo } from "./ui.tsx";
+
+const Meadow = ({ now }: { now?: boolean }) => (
+  <picture>
+    <source media="(max-width: 55.99rem)" srcSet="/meadow-tall.webp" />
+    <img className="l-meadow" src="/meadow.webp" alt="" loading={now ? "eager" : "lazy"} />
+  </picture>
+);
+
+export function Landing() {
+  return (
+    <div className="landing">
+      <div className="l-panel l-hero">
+        <Meadow now />
+        <header>
+          <Logo />
+          <Link href="/signin">Sign in</Link>
+        </header>
+        <main className="l-words">
+          <h1>Speak yours. <span className="accent">They hear theirs.</span></h1>
+          <p>Tansa turns your voice or text into your family&apos;s language. English and 10 Indian languages.</p>
+          <Link className="button" href="/join">Create your account</Link>
+        </main>
+        <div className="l-say">
+          <p className="l-said">Have you eaten? I will call you on Sunday.</p>
+          <div className="l-heard">
+            <p lang="hi">क्या आपने खाना खा लिया? मैं आपको Sunday को phone करूँगा।</p>
+            <HearIt />
+          </div>
+        </div>
+        <img className="l-man" src="/man.webp" width={619} height={954} alt="A young man in a white shirt, smiling, with a phone in his hands" />
+        <img className="l-woman" src="/woman.webp" width={588} height={846} alt="An older Indian woman in a cream saree, laughing, with a phone in her hands" />
+      </div>
+
+      <section className="l-inside" aria-labelledby="inside">
+        <h2 id="inside">One chat, two languages</h2>
+        <AppTour />
+      </section>
+
+      <footer className="l-panel l-foot">
+        <Meadow />
+        <div className="l-ask">
+          <h2>Talk to family more.</h2>
+          <Link className="button" href="/join">Create your account</Link>
+        </div>
+        <div className="l-sheet">
+          <div className="l-about">
+            <Logo />
+            <p>Voice and text chat for families who speak different languages.</p>
+          </div>
+          <nav aria-label="Footer">
+            <div><h3>Tansa</h3><Link href="/join">Sign up</Link><Link href="/signin">Sign in</Link></div>
+            <div><h3>Help</h3><a href={CONTACT}>Contact</a><a href={CONTACT.replace("/issues", "")}>Source code</a></div>
+            <div><h3>Legal</h3><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
+          </nav>
+          <p className="l-langs">{Object.values(LANGUAGES).map((l) => l.name).join(", ")}</p>
+          <p className="l-base"><span>© 2026 Tansa</span><span>Voice and translation by <a href="https://www.sarvam.ai">Sarvam AI</a></span></p>
+        </div>
+      </footer>
+    </div>
+  );
+}

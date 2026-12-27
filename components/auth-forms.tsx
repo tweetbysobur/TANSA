@@ -57,7 +57,7 @@ export function SignUp({ google }: { google: boolean }) {
     authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
   return (
     <main className="entry">
-      <Logo />
+      <Link href="/" aria-label="Tansa home"><Logo /></Link>
       <h1>Talk to family in <span className="accent">their language.</span></h1>
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
@@ -79,7 +79,7 @@ export function SignIn({ google }: { google: boolean }) {
     authClient.signIn.username({ username: username.trim().replace(/^@/, ""), password }));
   return (
     <main className="entry">
-      <Logo />
+      <Link href="/" aria-label="Tansa home"><Logo /></Link>
       <h1>Welcome <span className="accent">back.</span></h1>
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
@@ -89,7 +89,7 @@ export function SignIn({ google }: { google: boolean }) {
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
         <Waiting ready={form.ready} />
       </form>
-      <p className="soft center">New here? <Link href="/">Create account</Link></p>
+      <p className="soft center">New here? <Link href="/join">Create account</Link></p>
       <Agree />
     </main>
   );
@@ -99,7 +99,7 @@ export function Welcome() {
   const form = useForm(({ username, language, gender }) => authClient.updateUser({ username, language, gender }));
   return (
     <main className="entry">
-      <Logo />
+      <Link href="/" aria-label="Tansa home"><Logo /></Link>
       <h1>Pick your <span className="accent">Tansa ID.</span></h1>
       <p className="soft">Family use it to find you.</p>
       <form method="post" onSubmit={form.onSubmit}>
