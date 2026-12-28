@@ -314,8 +314,8 @@ html:has(.landing) { scroll-behavior: smooth; }
 .l-status i { position: absolute; left: 50%; top: calc(var(--pt) * 11); width: calc(var(--pt) * 126); height: calc(var(--pt) * 37); margin-left: calc(var(--pt) * -63); border-radius: 99px; background: #000; }
 .l-status svg { position: absolute; right: calc(var(--pt) * 30); top: calc(var(--pt) * 23); width: calc(var(--pt) * 78); }
 
-.l-foot { padding: 4rem 0.625rem 0.625rem; }
-.l-ask { display: grid; justify-items: center; gap: 1.25rem; padding-bottom: 7rem; text-align: center; }
+.l-foot { padding: 5.5rem 0.625rem 0.625rem; }
+.l-ask { display: grid; justify-items: center; gap: 1.25rem; padding-bottom: 5.5rem; text-align: center; }
 .l-sheet { border-radius: 18px; background: #fff; padding: 1.5rem 1.25rem 1.25rem; display: grid; gap: 1.75rem; }
 .l-about p { margin-top: 0.75rem; max-width: 20rem; color: var(--mute); }
 .l-sheet nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 1.25rem 0.75rem; }
@@ -339,8 +339,8 @@ html:has(.landing) { scroll-behavior: smooth; }
   .l-inside { padding-block: 6rem; }
   .l-stage { padding: 3.5rem 1rem; }
   .l-tour { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4rem; margin-top: 3rem; }
-  .l-foot { padding: 6rem 1rem 1rem; }
-  .l-ask { padding-bottom: 11rem; }
+  .l-foot { padding: 8.5rem 1rem 1rem; }
+  .l-ask { padding-bottom: 8.5rem; }
   .l-sheet { grid-template-columns: 1fr 1.4fr; padding: 2rem 2rem 1.5rem; gap: 2rem; }
   .l-langs, .l-base { grid-column: 1 / -1; }
 }
