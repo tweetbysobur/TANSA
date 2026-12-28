@@ -17,8 +17,9 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: { searchParams: Promise<{ add?: string }> }) {
   const { add } = await searchParams;
   const invite = add && USERNAME.test(add) ? add : null;
-  if (await getSession()) redirect(invite ? `/people?id=${invite}` : "/chats");
-  // An invite link goes straight to sign up.
-  if (invite) redirect(`/join?add=${invite}`);
-  return <Landing />;
+  // The landing page opens for everyone, even if the account check is down.
+  const signedIn = !!(await getSession().catch(() => null));
+  // An invite link goes straight to that person, or to sign up.
+  if (invite) redirect(signedIn ? `/people?id=${invite}` : `/join?add=${invite}`);
+  return <Landing signedIn={signedIn} />;
 }

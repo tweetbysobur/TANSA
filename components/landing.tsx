@@ -12,7 +12,8 @@ const Meadow = ({ now }: { now?: boolean }) => (
   </picture>
 );
 
-export function Landing() {
+export function Landing({ signedIn }: { signedIn: boolean }) {
+  const start = <Link className="button" href={signedIn ? "/chats" : "/join"}>{signedIn ? "Open your chats" : "Create your account"}</Link>;
   return (
     <div className="landing">
       <div className="l-panel l-hero">
@@ -20,12 +21,12 @@ export function Landing() {
         <header>
           <Logo />
           <nav aria-label="Main"><Link href="/docs">Docs</Link><a href="#how">How it works</a></nav>
-          <Link className="button small" href="/signin">Launch app</Link>
+          <Link className="button small" href={signedIn ? "/chats" : "/signin"}>Launch app</Link>
         </header>
         <main className="l-words">
           <h1>Speak yours. <span className="accent">They hear theirs.</span></h1>
           <p>Tansa turns your voice or text into your family&apos;s language. English and 10 Indian languages.</p>
-          <Link className="button" href="/join">Create your account</Link>
+          {start}
         </main>
         <div className="l-say">
           <p className="l-said">Have you eaten? I will call you on Sunday.</p>
@@ -47,7 +48,7 @@ export function Landing() {
         <Meadow />
         <div className="l-ask">
           <h2>Talk to family more.</h2>
-          <Link className="button" href="/join">Create your account</Link>
+          {start}
         </div>
         <div className="l-sheet">
           <div className="l-about">
