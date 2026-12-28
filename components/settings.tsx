@@ -121,7 +121,7 @@ export function Settings(me: Props) {
     });
   }
 
-  const signOut = () => ask({ ...SIGN_OUT, run: async () => { await authClient.signOut(); location.assign("/signin"); } });
+  const signOut = () => ask({ ...SIGN_OUT, run: async () => { await authClient.signOut(); location.assign("/"); } });
 
   return (
     <main className="page settings">
