@@ -29,9 +29,9 @@ export const CHAPTERS: Chapter[] = [
     slug: "use", title: "Use Tansa", language: "hi-IN", ask: "मैं कैसे शुरू करूँ?", english: "How do I start?",
     sections: [
       { id: "overview", name: "Overview", about: "What Tansa is and why it exists", body: <>
-          <p className="d-lead">Tansa is a chat app for people who speak different languages. You speak or type in yours. The other person reads it and hears it in theirs.</p>
-          <p>Many families share love and no common language. A grandchild speaks English, a grandmother speaks Hindi, and calls stay short. Tansa lets each of them use the language they know best. It covers English and 10 Indian languages, in both directions.</p>
-          <p>Tansa was built for the Sarvam Year-End Hackathon, for Resolution 06: Call Family More. Sarvam AI does all the listening, translating and speaking.</p>
+          <p className="d-lead">Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.</p>
+          <p>You speak or type in your language. The other person reads it and hears it in theirs. Tansa covers English and 10 Indian languages, in both directions.</p>
+          <p>Tansa was built for the Sarvam Year-End Hackathon, for Resolution 06: Call Family More. Families are the first use case: a grandchild speaks English, a grandmother speaks Hindi, and each of them uses the language they know best. Sarvam AI does all the listening, translating and speaking.</p>
       </> },
       { id: "start", name: "Quick start", about: "From sign up to your first chat", body: <>
           <ol className="d-steps">
@@ -82,7 +82,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "models", name: "Sarvam AI models", about: "Saaras, Mayura and Bulbul", body: <>
           <Table head={["Model", "Job", "How we call it"]} rows={[
             [<><b>Saaras v4</b> <code>saaras:v4</code></>, "Speech to text", <>Called with the speaker&apos;s language. Mode <code>transcribe</code> gives their words, and mode <code>translate</code> gives English.</>],
-            [<><b>Mayura</b> <code>mayura:v1</code></>, "Translation", <>Mode <code>classic-colloquial</code>, so it sounds like family and not like a form. We pass the speaker&apos;s gender so verbs agree.</>],
+            [<><b>Mayura</b> <code>mayura:v1</code></>, "Translation", <>Mode <code>classic-colloquial</code>, so it sounds like everyday speech and not like a form. We pass the speaker&apos;s gender so verbs agree.</>],
             [<><b>Bulbul v4 Flash</b> <code>bulbul:v4-flash</code></>, "Text to speech", "Returns an MP3. Each language has its own female and male voice."],
           ]} />
           <h3>Which models run</h3>

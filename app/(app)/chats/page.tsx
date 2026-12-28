@@ -20,8 +20,8 @@ export default function Page() {
       {!data && error && <p role="alert">{error}</p>}
       {data?.chats.length === 0 && (
         <div className="empty">
-          <p>Connect with family by their Tansa ID, then send your first message.</p>
-          <Link className="button" href="/people">Find family</Link>
+          <p>Connect with someone by their Tansa ID, then send your first message.</p>
+          <Link className="button" href="/people">Find people</Link>
           <ShareId username={data.me} className="button line" />
         </div>
       )}

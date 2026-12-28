@@ -23,7 +23,7 @@ export function AuthFrame({ title, text, children }: { title: string; text: stri
           <img className="l-meadow" src="/meadow-tall.webp" alt="" />
           <div className="a-words">
             <h2>You talk your way. They hear theirs.</h2>
-            <p>Send voice or text. Tansa turns it into your family&apos;s language and reads it aloud.</p>
+            <p>Send voice or text. Tansa turns it into their language and reads it aloud.</p>
           </div>
           <div className="a-demo">
             <div className="a-card">

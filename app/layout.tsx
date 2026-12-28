@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   metadataBase: new URL("https://tansa.abdulsobur.xyz"),
   title: "Tansa",
-  description: "Talk to family in their language. Every message arrives as text and voice.",
+  description: "Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 

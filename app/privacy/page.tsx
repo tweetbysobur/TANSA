@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy, Tansa" };
 export default function Page() {
   return (
     <Legal title="Privacy policy">
-      <p>Tansa is a chat app that translates messages between family members. It was built for the Sarvam Year-End Hackathon. This page says what Tansa stores and who else handles it.</p>
+      <p>Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice. It was built for the Sarvam Year-End Hackathon. This page says what Tansa stores and who else handles it.</p>
 
       <h2>What we store</h2>
       <ul>

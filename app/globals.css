@@ -317,7 +317,8 @@ html:has(.landing) { scroll-behavior: smooth; }
 .l-foot { padding: 5.5rem 0.625rem 0.625rem; }
 .l-ask { display: grid; justify-items: center; gap: 1.25rem; padding-bottom: 5.5rem; text-align: center; }
 .l-sheet { border-radius: 18px; background: #fff; padding: 1.5rem 1.25rem 1.25rem; display: grid; gap: 1.75rem; }
-.l-about p { margin-top: 0.75rem; max-width: 20rem; color: var(--mute); }
+.l-about p { margin-top: 0.75rem; max-width: 19.25rem; color: var(--mute); text-align: justify; }
+@media (max-width: 22rem) { .l-about p { text-align: left; } }
 .l-sheet nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 1.25rem 0.75rem; }
 .l-sheet nav div { display: grid; justify-items: start; align-content: start; }
 .l-sheet h3 { font-size: 1rem; font-weight: 650; margin-bottom: 0.2rem; }

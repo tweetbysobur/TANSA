@@ -4,7 +4,7 @@ import { Logo } from "./ui.tsx";
 
 export const CONTACT = "https://github.com/tweetbysobur/TANSA/issues";
 
-export function Legal({ title, intro = "Last updated 25 December 2026", children }: { title: string; intro?: string; children: ReactNode }) {
+export function Legal({ title, intro = "Last updated 28 December 2026", children }: { title: string; intro?: string; children: ReactNode }) {
   return (
     <main className="legal">
       <Link href="/" aria-label="Tansa home"><Logo /></Link>

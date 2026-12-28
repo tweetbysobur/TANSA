@@ -25,7 +25,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
         </header>
         <main className="l-words">
           <h1>Speak yours. <span className="accent">They hear theirs.</span></h1>
-          <p>Tansa turns your voice or text into your family&apos;s language. English and 10 Indian languages.</p>
+          <p>Tansa connects people across India through translated text and voice, in 11 languages.</p>
           {start}
         </main>
         <div className="l-say">
@@ -53,7 +53,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
         <div className="l-sheet">
           <div className="l-about">
             <Logo />
-            <p>Voice and text chat for families who speak different languages.</p>
+            <p>Tansa helps people across India connect and communicate in their preferred languages through translated text and voice.</p>
           </div>
           <nav aria-label="Footer">
             <div><h3>Tansa</h3><Link href="/join">Sign up</Link><Link href="/signin">Sign in</Link></div>

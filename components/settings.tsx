@@ -82,7 +82,7 @@ export function Settings(me: Props) {
   });
 
   const chooseVoice = (next: Gender) => ask({
-    title: `Use the ${next} voice?`, text: "Family will hear your new translated messages in this voice.", action: "Change",
+    title: `Use the ${next} voice?`, text: "Others will hear your new translated messages in this voice.", action: "Change",
     run: async () => { await update({ gender: next }, `Voice changed to ${next}`); setGender(next); },
   });
 
@@ -186,7 +186,7 @@ export function Settings(me: Props) {
           </span>
         </fieldset>
       </div>
-      <p className="hint">Family hear your translated messages in this voice.</p>
+      <p className="hint">Others hear your translated messages in this voice.</p>
 
       {me.hasPassword && (
         <>

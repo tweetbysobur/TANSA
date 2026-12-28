@@ -5,7 +5,7 @@ import { USERNAME } from "../lib/invite.ts";
 import { getSession } from "../lib/session.ts";
 
 const title = "Tansa. Speak yours, they hear theirs.";
-const description = "A chat app that turns your voice or text into your family's language. English and 10 Indian languages.";
+const description = "Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.";
 
 export const metadata: Metadata = {
   title,

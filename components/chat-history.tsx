@@ -24,7 +24,7 @@ export function ChatHistory({ chats }: { chats: Home["chats"] }) {
             {p.unread && <i className="pip" role="img" aria-label="Unread" />}
           </Link>
         ))}
-        {chats.length === 0 && <p className="soft">Your chats will show here. <Link href="/people">Find family</Link></p>}
+        {chats.length === 0 && <p className="soft">Your chats will show here. <Link href="/people">Find people</Link></p>}
         {chats.length > 0 && shown.length === 0 && <p className="soft">No chats match.</p>}
       </div>
     </section>

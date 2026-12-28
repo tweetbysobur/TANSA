@@ -10,7 +10,7 @@ export default function Page() {
       <p>By using Tansa you agree to these terms. If you do not agree, do not use it.</p>
 
       <h2>The service</h2>
-      <p>Tansa is a free chat app built for the Sarvam Year-End Hackathon. It may change, stop or lose data without notice. Do not use it as the only copy of anything important.</p>
+      <p>Tansa is a free multilingual communication platform built for the Sarvam Year-End Hackathon. It may change, stop or lose data without notice. Do not use it as the only copy of anything important.</p>
 
       <h2>Translations</h2>
       <p>A computer makes the translations and voices. They can be wrong. Do not rely on them for medical, legal, money or emergency matters. Tansa is not a way to reach emergency services.</p>

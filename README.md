@@ -1,11 +1,14 @@
 # Tansa
 
-A chat app for families who speak different languages. You speak yours. They hear theirs.
+Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.
+
+You speak yours. They hear theirs.
 
 https://tansa.abdulsobur.xyz
 
-Built for the Sarvam Year-End Hackathon, Resolution 06: Call Family More.
+Built for the Sarvam Year-End Hackathon, Resolution 06: Call Family More. Families are the first use case.
 
+Product: [PRODUCT.md](PRODUCT.md)
 Docs: https://tansa.abdulsobur.xyz/docs
 Privacy: https://tansa.abdulsobur.xyz/privacy
 Terms: https://tansa.abdulsobur.xyz/terms
@@ -24,7 +27,7 @@ Needs Node 22.18 or later and a Postgres database.
 ## How a message travels
 
 1. Saaras v4 turns a voice note into text in the speaker's language, and into English.
-2. Mayura translates the English into the listener's language.
+2. Mayura translates the English into the listener's language, if they do not read English.
 3. Bulbul v4 Flash speaks it.
 
 Code: `lib/translate.ts` (steps), `lib/sarvam.ts` (API calls), `lib/chat.ts` (connections and messages).

@@ -53,7 +53,7 @@ export function SignUp({ google }: { google: boolean }) {
   const form = useForm(({ username, password, language, gender }) =>
     authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
   return (
-    <AuthFrame title="Create your account" text="Talk to family in their language.">
+    <AuthFrame title="Create your account" text="Talk to people in their language.">
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
@@ -89,7 +89,7 @@ export function SignIn({ google }: { google: boolean }) {
 export function Welcome() {
   const form = useForm(({ username, language, gender }) => authClient.updateUser({ username, language, gender }));
   return (
-    <AuthFrame title="Pick your Tansa ID" text="Family use it to find you.">
+    <AuthFrame title="Pick your Tansa ID" text="People use it to find you.">
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" {...ID_RULES} /></label>
         <div className="pair"><ProfileFields /></div>
