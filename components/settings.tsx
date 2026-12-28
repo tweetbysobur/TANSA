@@ -1,5 +1,6 @@
 "use client";
 import { Check, ChevronRight, CircleAlert, Copy, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { api } from "../lib/api.ts";
@@ -140,6 +141,7 @@ export function Settings(me: Props) {
         </button>
         <ShareId username={me.username} className="button share" />
         <div className="actions">
+          <Link className="button small line" href={`/people/${me.username}`}>View profile</Link>
           <button className="button small line" onClick={() => picker.current?.click()}>
             Upload photo
           </button>

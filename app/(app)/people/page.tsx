@@ -16,9 +16,6 @@ export default function Page() {
   const [everyone, setEveryone] = useState<{ q: string; people: Entry[] } | null>(null);
   const [notice, setNotice] = useState("");
 
-  // Arriving from an invite link, with the sender's ID in the address.
-  useEffect(() => setSearch(new URLSearchParams(location.search).get("id") ?? ""), []);
-
   const list = useCallback(async (q: string, current: () => boolean = () => true) => {
     try {
       const people = await api<Entry[]>(`/api/people?q=${encodeURIComponent(q)}`);
@@ -46,8 +43,10 @@ export default function Page() {
 
   const row = (p: Person, relation: Relation) => (
     <div key={p.username} className={relation === "received" ? "row ask" : "row"}>
+      <Link className="person" href={`/people/${p.username}`}>
       <Avatar username={p.username} photo={p.photo} />
       <span className="main"><b>{p.name}</b><span>{p.name.toLowerCase() === p.username ? "" : `@${p.username}, `}speaks {LANGUAGES[p.language].name}</span></span>
+      </Link>
       {relation === "none" && <button className="button small" onClick={() => act(p, "connect")}>Connect</button>}
       {relation === "sent" && <button className="button small line" onClick={() => act(p, "decline")}>Cancel</button>}
       {relation === "received" && <><button className="button small line" onClick={() => act(p, "decline")}>Decline</button><button className="button small" onClick={() => act(p, "connect")}>Accept</button></>}

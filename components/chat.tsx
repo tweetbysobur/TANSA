@@ -1,7 +1,7 @@
 "use client";
 import { ArrowUp, ChevronLeft, Mic, Pause, Play, Plus, X } from "lucide-react";
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { api, postJson } from "../lib/api.ts";
 import type { Message, Person } from "../lib/chat.ts";
 import { GREETINGS, type Greeting } from "../lib/greetings.ts";
@@ -31,7 +31,7 @@ const Dots = ({ label }: { label: string }) => (
   <span className="dots" role="status" aria-label={label}><i /><i /><i /></span>
 );
 
-export function ChatView({ username, language }: { username: string; language: Language }) {
+export function ChatView({ username, language, target }: { username: string; language: Language; target: number | null }) {
   const url = `/api/chat/${encodeURIComponent(username)}`;
   const { data, setData, error } = usePoll<Chat>(url, 3);
   const [text, setText] = useState("");
@@ -47,9 +47,76 @@ export function ChatView({ username, language }: { username: string; language: L
   if (data && !seen.current) seen.current = new Set(data.messages.map((m) => m.id));
   const waited = useRef(new Set<number>());
 
+  // The server sends the latest 100. Anything loaded before that stays here.
+  const all = useRef(new Map<number, Message>());
+  for (const m of data?.messages ?? []) all.current.set(m.id, m);
+  const list = [...all.current.values()].sort((x, y) => x.id - y.id);
+  const [more, setMore] = useState<boolean | null>(null);
+  const [fetching, setFetching] = useState(false);
+  const hold = useRef<{ id: number; top: number } | null>(null); // keeps your place when older messages arrive above
+
+  async function older(from?: number) {
+    const first = list[0];
+    if (!first || fetching) return;
+    setFetching(true);
+    setNotice("");
+    try {
+      const page = await api<{ messages: Message[]; more: boolean }>(`${url}?before=${first.id}${from ? `&from=${from}` : ""}`);
+      for (const m of page.messages) { all.current.set(m.id, m); seen.current?.add(m.id); }
+      if (!from) hold.current = { id: first.id, top: document.getElementById(`m${first.id}`)?.getBoundingClientRect().top ?? 0 };
+      setMore(page.more);
+    } catch (problem) {
+      setNotice((problem as Error).message);
+    } finally {
+      setFetching(false);
+    }
+  }
+  useLayoutEffect(() => {
+    if (!hold.current) return;
+    const { id, top } = hold.current;
+    hold.current = null;
+    const now = document.getElementById(`m${id}`)?.getBoundingClientRect().top ?? top;
+    window.scrollBy({ top: now - top, behavior: "instant" });
+  });
+
+  // Regular checks cover the latest 100 only, so an older message is watched here until it is done.
+  async function retry(id: number) {
+    try {
+      await api(`/api/messages/${id}/retry`, { method: "POST" });
+      if (data?.messages.some((m) => m.id === id)) return;
+      for (let i = 0; i < 20; i++) {
+        const { messages: [m] } = await api<{ messages: Message[] }>(`${url}?before=${id + 1}&from=${id}`);
+        if (!m) return;
+        all.current.set(id, m);
+        setData((now) => now && { ...now });
+        if (m.status !== "working") return;
+        await new Promise((done) => setTimeout(done, 3000));
+      }
+    } catch (problem) {
+      setNotice((problem as Error).message);
+    }
+  }
+
+  // A search result opens the chat at that message.
+  const jumped = useRef<number | null>(null), asked = useRef<number | null>(null);
+  useEffect(() => {
+    if (!data || !target || jumped.current === target) return;
+    const spot = document.getElementById(`m${target}`);
+    if (spot) { jumped.current = target; spot.scrollIntoView({ block: "center", behavior: "instant" }); }
+    else if (asked.current !== target) { asked.current = target; older(target); }
+  });
+
   const last = data?.messages.at(-1);
   const lastState = `${last?.id}:${last?.status}`;
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [lastState]);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!last) return;
+    const page = document.documentElement;
+    const near = page.scrollHeight - window.innerHeight - window.scrollY < 600;
+    // Stay put while someone reads older messages.
+    if (opened.current ? near || last.mine : !target) end.current?.scrollIntoView({ block: "end" });
+    opened.current = true;
+  }, [lastState]);
 
   async function send(request: () => Promise<{ messages: Message[] }>) {
     setSending(true);
@@ -106,16 +173,16 @@ export function ChatView({ username, language }: { username: string; language: L
   };
 
   const name = LANGUAGES[language].name;
-  const list = data?.messages ?? [];
   return (
     <>
       <header className="bar chat">
         <Link className="icon" href="/chats" aria-label="Back to chats"><ChevronLeft size={26} strokeWidth={1.8} /></Link>
-        {data && <><Avatar size="small" username={data.peer.username} photo={data.peer.photo} /><div className="who"><h1>{data.peer.name}</h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
+        {data && <><Avatar size="small" username={data.peer.username} photo={data.peer.photo} /><div className="who"><h1><Link href={`/people/${data.peer.username}`}>{data.peer.name}</Link></h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
       </header>
       <main className="thread">
         {!data && error && <p role="alert">{error}</p>}
         {data?.messages.length === 0 && <p className="soft center">Say good morning. {data.peer.name} will hear it in {LANGUAGES[data.peer.language].name}.</p>}
+        {(more ?? data?.messages.length === 100) && <button className="button small line earlier" disabled={fetching} onClick={() => older()}>{fetching ? "Loading" : "Show earlier messages"}</button>}
         {list.map((m, i) => {
           const before = list[i - 1];
           const after = list[i + 1];
@@ -134,7 +201,7 @@ export function ChatView({ username, language }: { username: string; language: L
           return (
             <Fragment key={m.id}>
               {stamp && <Stamp at={m.at} />}
-              <article className={["bubble", m.mine && "mine", tail && "tail", fresh && "pop"].filter(Boolean).join(" ")}>
+              <article id={`m${m.id}`} className={["bubble", m.mine && "mine", tail && "tail", fresh && "pop", m.id === target && "found"].filter(Boolean).join(" ")}>
                 <div>
                   <p lang={top.language}>{top.text}</p>
                   {hasAudio(top.side) && playButton(m.id, top.side, `Play in ${LANGUAGES[top.language].name}`)}
@@ -147,7 +214,7 @@ export function ChatView({ username, language }: { username: string; language: L
                         {hasAudio(bottom.side) && playButton(m.id, bottom.side, `Play in ${LANGUAGES[bottom.language].name}`)}
                       </div>
                     ) : m.status === "failed" ? (
-                      <button className="play" onClick={() => api(`/api/messages/${m.id}/retry`, { method: "POST" }).catch((e) => setNotice(e.message))}>Not translated. Try again</button>
+                      <button className="play" onClick={() => retry(m.id)}>Not translated. Try again</button>
                     ) : (
                       <Dots label={`Translating to ${LANGUAGES[m.toLanguage].name}`} />
                     )}

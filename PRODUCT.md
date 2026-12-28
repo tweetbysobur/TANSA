@@ -68,7 +68,8 @@ Nobody can message you until you have both agreed to connect.
 
 - A People page that lists users with their name, Tansa ID, picture and language.
 - Search by name or Tansa ID.
-- A shareable Tansa ID link that takes someone straight to you, even if they still have to sign up.
+- A profile page for every user, with their picture, name, Tansa ID and language.
+- A shareable link that opens your profile, even for someone who still has to sign up. Profiles are visible to signed-in users only.
 - Connection requests that you can accept, decline or cancel.
 
 **Conversations**
@@ -78,7 +79,9 @@ Nobody can message you until you have both agreed to connect.
 - Translated audio for text messages and for voice notes.
 - The original and the translation together in each message. You can also play the original recording.
 - Quick messages, such as "Have you eaten?", sent with one tap.
-- A chat list that marks unread chats. You can search it by name, Tansa ID or latest message.
+- A chat list that marks unread chats.
+- Chat history search by name, Tansa ID or any message, in the original or the translation. A result opens the chat at that message.
+- Older messages load 100 at a time.
 - A "Try again" button when a translation fails.
 
 ## 10. Supported Languages
@@ -164,8 +167,7 @@ It does not include live calls, group chats or a phone app.
 - Voice notes can be up to 29 seconds long.
 - Text messages can be up to 500 characters long.
 - Each user can send 100 messages a day.
-- A chat shows its latest 100 messages.
-- Chat search covers names, Tansa IDs and the latest message, not older messages.
+- Message search shows the newest 30 matches.
 - Live voice calls are not available.
 - Messages are not end-to-end encrypted.
 - Password reset is not available.

@@ -113,6 +113,41 @@ export async function messages(me: Me, peer: Peer): Promise<Message[]> {
   return rows.reverse();
 }
 
+/** Messages before one you already have: the previous 100, or everything back to `from` when a search result is further away. */
+export async function earlier(me: Me, peer: Peer, before: number, from: number | null) {
+  const limit = from ? 2000 : 100;
+  const rows = await query<Message>(
+    `select m.id, m.sender = $3 as mine, m.voice, m.created_at as at, m.original, m.translated,
+       m.language, m.to_language as "toLanguage", ${STATUS} as status
+     from message m where m.a = $1 and m.b = $2 and m.id < $4 and m.id >= $5 order by m.id desc limit $6`,
+    [...pair(me.id, peer.id), me.id, before, from ?? 0, limit],
+  );
+  const first = rows.at(-1)?.id;
+  if (!first) return { messages: rows, more: false };
+  const [{ more }] = await query<{ more: boolean }>("select exists (select 1 from message where a = $1 and b = $2 and id < $3) as more", [...pair(me.id, peer.id), first]);
+  return { messages: rows.reverse(), more };
+}
+
+export interface Found { id: number; username: string; name: string; photo: number | null; mine: boolean; at: string; text: string }
+
+/** Finds words in the original or the translation, in chats this person belongs to. Newest first. */
+export async function searchMessages(me: Me, search: string): Promise<Found[]> {
+  const q = search.trim().toLowerCase().slice(0, 100);
+  if (q.length < 2) return [];
+  return query<Found>(
+    `select m.id, u.username, u.name, ${PHOTO_VERSION("av")} as photo, m.sender = $1 as mine, m.created_at as at,
+       case when strpos(lower(m.original), $2) > 0 then m.original else m.translated end as text
+     from connection c
+     join message m on m.a = c.a and m.b = c.b
+     join "user" u on u.id = case when c.a = $1 then c.b else c.a end
+     left join avatar av on av.user_id = u.id
+     where (c.a = $1 or c.b = $1) and c.accepted and u.username is not null
+       and (strpos(lower(m.original), $2) > 0 or strpos(lower(coalesce(m.translated, '')), $2) > 0)
+     order by m.id desc limit 30`,
+    [me.id, q],
+  );
+}
+
 export async function checkLimit(me: Me) {
   const [{ count }] = await query<{ count: number }>(
     "select count(*) from message where sender = $1 and created_at > now() - interval '1 day'", [me.id],

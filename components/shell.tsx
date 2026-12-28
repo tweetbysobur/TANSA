@@ -30,7 +30,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   useEffect(() => {
     const invite = takeInvite();
-    if (invite) router.replace(`/people?id=${invite}`);
+    if (invite) router.replace(`/people/${invite}`);
   }, [router]);
 
   const waiting = home.data?.received.length ?? 0;
@@ -57,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <HomeContext.Provider value={home}>
       <aside className="side"><Link href="/" aria-label="Tansa home"><Logo /></Link><nav aria-label="Main">{tabs}</nav>{extras}</aside>
-      <dialog ref={menu} tabIndex={-1} className="drawer" aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current?.close()}>
+      <dialog ref={menu} tabIndex={-1} className="drawer" aria-label="Menu" onClick={(event) => (event.target === menu.current || (event.target as Element).closest("a")) && menu.current?.close()}>
         <div className="side"><Link href="/" aria-label="Tansa home"><Logo /></Link>{extras}</div>
       </dialog>
       {confirm}

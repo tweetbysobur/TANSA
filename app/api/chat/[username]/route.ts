@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { addMessage, checkLimit, messages, openChat, prepare } from "../../../../lib/chat.ts";
+import { addMessage, checkLimit, earlier, messages, openChat, prepare } from "../../../../lib/chat.ts";
 import { GREETINGS, isGreeting } from "../../../../lib/greetings.ts";
 import { Fail, route } from "../../../../lib/http.ts";
 import { speech } from "../../../../lib/sarvam.ts";
@@ -11,8 +11,11 @@ type Context = { params: Promise<{ username: string }> };
 const AUDIO = ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"];
 const MAX_AUDIO = 2 * 1024 * 1024;
 
-export const GET = route<Context>(async (me, _request, { params }) => {
+export const GET = route<Context>(async (me, request, { params }) => {
   const peer = await openChat(me, (await params).username);
+  const search = new URL(request.url).searchParams;
+  const before = Number(search.get("before")), from = Number(search.get("from"));
+  if (Number.isSafeInteger(before) && before > 0) return earlier(me, peer, before, Number.isSafeInteger(from) && from > 0 ? from : null);
   const { id: _id, ...person } = peer;
   return { peer: person, messages: await messages(me, peer) };
 });

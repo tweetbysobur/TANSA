@@ -47,10 +47,11 @@ export const CHAPTERS: Chapter[] = [
             ["Text messages", "Type up to 500 characters. The translation is read aloud too, for anyone who finds reading hard."],
             ["Both languages, side by side", "Each message keeps the original next to the translation."],
             ["Quick messages", "One tap sends “Have you eaten?”, “I miss you.”, “Can I call you this evening?” or a good morning."],
-            ["Tansa ID", "Your username. Share it as a link that brings people straight to you, even if they still have to sign up."],
+            ["Tansa ID", "Your username. Share it as a link that opens your profile, even for people who still have to sign up."],
+            ["Profiles", "Each person has a page with their picture, language and Tansa ID, and a button to connect or message."],
             ["People", "Everyone with an account, with their picture and language. You must both agree before a chat opens."],
             ["Avatars", "Everyone gets a cartoon character drawn from their Tansa ID. Pick one of 12, or upload a photo."],
-            ["Chat history", "The side menu lists your chats, marks unread ones, and searches them."],
+            ["Chat history", "The side menu lists your chats and marks unread ones. Search finds people and any message, in either language, and opens the chat at that message."],
           ]} />
       </> },
       { id: "limits", name: "Limits", about: "Lengths, sizes and daily caps", body: <>
@@ -58,7 +59,8 @@ export const CHAPTERS: Chapter[] = [
             ["Voice note", "29 seconds and 2 MB. Sarvam's direct speech-to-text takes up to 30 seconds."],
             ["Text message", "500 characters"],
             ["Messages", "100 per person each day, to protect our Sarvam credits"],
-            ["Messages shown in a chat", "The latest 100"],
+            ["Messages shown in a chat", "100 at a time. Tap Show earlier messages for more."],
+            ["Search results", "The newest 30 messages that match"],
             ["People list", "100 at a time. Search to find anyone else."],
             ["Profile photo", "200 KB. Your browser crops and shrinks the photo before upload."],
           ]} />
@@ -170,7 +172,9 @@ export const CHAPTERS: Chapter[] = [
             <Table head={["Route", "Does"]} rows={[
               [<code>GET /api/home</code>, "Your chats and connection requests"],
               [<code>GET /api/people?q=</code>, "Lists or searches people"],
+              [<code>GET /api/people/[username]</code>, "One person's profile, and whether you are connected"],
               [<code>POST /api/people</code>, "Connects, accepts or declines"],
+              [<code>GET /api/search?q=</code>, "Finds messages in your own chats"],
               [<code>GET /api/chat/[username]</code>, "Messages in a chat, and marks them read"],
               [<code>POST /api/chat/[username]</code>, "Sends text, a quick message or a voice note"],
               [<code>POST /api/messages/[id]/retry</code>, "Tries a failed translation again"],
