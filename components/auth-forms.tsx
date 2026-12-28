@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client.ts";
+import { AuthFrame } from "./auth-frame.tsx";
 import { PasswordInput } from "./password-input.tsx";
 import { keepInvite } from "../lib/invite.ts";
-import { ID_RULES, Logo, ProfileFields } from "./ui.tsx";
+import { ID_RULES, ProfileFields } from "./ui.tsx";
 
 type Result = { error: { message?: string } | null };
 
@@ -39,7 +40,7 @@ function Google() {
         </svg>
         Continue with Google
       </button>
-      <p className="soft center">or use a username</p>
+      <p className="a-or">or</p>
     </>
   );
 }
@@ -48,17 +49,11 @@ function Google() {
 const Waiting = ({ ready }: { ready: boolean }) =>
   ready ? null : <p className="soft center late" role="status">Slow connection, still loading. If the button stays faded, refresh the page.</p>;
 
-const Agree = () => (
-  <p className="soft center small">By continuing you agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.</p>
-);
-
 export function SignUp({ google }: { google: boolean }) {
   const form = useForm(({ username, password, language, gender }) =>
     authClient.signUp.email({ name: username, username, email: `${username.toLowerCase()}@users.tansa.invalid`, password, language, gender }));
   return (
-    <main className="entry">
-      <Link href="/" aria-label="Tansa home"><Logo /></Link>
-      <h1>Talk to family in <span className="accent">their language.</span></h1>
+    <AuthFrame title="Create your account" text="Talk to family in their language.">
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" placeholder="This becomes your Tansa ID" {...ID_RULES} /></label>
@@ -68,9 +63,8 @@ export function SignUp({ google }: { google: boolean }) {
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Creating…" : "Create account"}</button>
         <Waiting ready={form.ready} />
       </form>
-      <p className="soft center">Have an account? <Link href="/signin">Sign in</Link></p>
-      <Agree />
-    </main>
+      <p className="soft center a-swap">Have an account? <Link href="/signin">Sign in</Link></p>
+    </AuthFrame>
   );
 }
 
@@ -78,9 +72,7 @@ export function SignIn({ google }: { google: boolean }) {
   const form = useForm(({ username, password }) =>
     authClient.signIn.username({ username: username.trim().replace(/^@/, ""), password }));
   return (
-    <main className="entry">
-      <Link href="/" aria-label="Tansa home"><Logo /></Link>
-      <h1>Welcome <span className="accent">back.</span></h1>
+    <AuthFrame title="Sign in to Tansa" text="Welcome back.">
       {google && <Google />}
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required /></label>
@@ -89,19 +81,15 @@ export function SignIn({ google }: { google: boolean }) {
         <button className="button" disabled={!form.ready || form.busy}>{form.busy ? "Signing in…" : "Sign in"}</button>
         <Waiting ready={form.ready} />
       </form>
-      <p className="soft center">New here? <Link href="/join">Create account</Link></p>
-      <Agree />
-    </main>
+      <p className="soft center a-swap">New here? <Link href="/join">Create account</Link></p>
+    </AuthFrame>
   );
 }
 
 export function Welcome() {
   const form = useForm(({ username, language, gender }) => authClient.updateUser({ username, language, gender }));
   return (
-    <main className="entry">
-      <Link href="/" aria-label="Tansa home"><Logo /></Link>
-      <h1>Pick your <span className="accent">Tansa ID.</span></h1>
-      <p className="soft">Family use it to find you.</p>
+    <AuthFrame title="Pick your Tansa ID" text="Family use it to find you.">
       <form method="post" onSubmit={form.onSubmit}>
         <label>Username<input name="username" autoComplete="username" {...ID_RULES} /></label>
         <div className="pair"><ProfileFields /></div>
@@ -109,6 +97,6 @@ export function Welcome() {
         <button className="button" disabled={!form.ready || form.busy}>Continue</button>
         <Waiting ready={form.ready} />
       </form>
-    </main>
+    </AuthFrame>
   );
 }
