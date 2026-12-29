@@ -1,5 +1,7 @@
 # Demo video script
 
+Watch it: https://youtu.be/wK-yImaQl40
+
 The video runs 2 minutes 57 seconds. Tobi speaks English and Amma speaks Hindi. Both are example accounts, and the app on screen is the real one.
 
 | Time | Part | What the narrator says |

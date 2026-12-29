@@ -9,7 +9,8 @@
 You speak yours. They hear theirs.
 
 - **Website:** https://tansa.abdulsobur.xyz
-- **Watch it work:** [the 72 second film](https://abdulsobur.xyz/#tansa)
+- **Demo video:** [watch every step in 3 minutes](https://youtu.be/wK-yImaQl40)
+- **Short film:** [72 seconds](https://abdulsobur.xyz/#tansa)
 - **Docs:** https://tansa.abdulsobur.xyz/docs
 - **Demo script:** [DEMO.md](DEMO.md), every step in plain words
 - **Product details:** [PRODUCT.md](PRODUCT.md)
