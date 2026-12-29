@@ -10,6 +10,7 @@ import { usePoll } from "../lib/use-poll.ts";
 import { ChatHistory } from "./chat-history.tsx";
 import { SIGN_OUT, useConfirm } from "./confirm.tsx";
 import { ShareId } from "./share-id.tsx";
+import { Soon } from "./soon.tsx";
 import { Logo } from "./ui.tsx";
 
 const HomeContext = createContext<{ data: (Home & { me: string }) | null; error: string; load: () => Promise<void> } | null>(null);
@@ -43,6 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const extras = (
     <>
       {home.data && <ChatHistory chats={home.data.chats} />}
+      <Soon />
       <div className="bottom">
         {home.data && <ShareId username={home.data.me} className="item">Share my Tansa ID</ShareId>}
         <Link className="item" href="/settings"><Settings size={22} strokeWidth={1.8} aria-hidden="true" />Settings</Link>

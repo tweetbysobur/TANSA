@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useHome } from "../../../components/shell.tsx";
 import { ShareId } from "../../../components/share-id.tsx";
+import { Soon } from "../../../components/soon.tsx";
 import { Avatar } from "../../../components/ui.tsx";
 import { LANGUAGES } from "../../../lib/languages.ts";
 
@@ -32,6 +33,7 @@ export default function Page() {
           {p.unread ? <i className="pip" role="img" aria-label="Unread" /> : p.at && <time className="soft">{when(p.at)}</time>}
         </Link>
       ))}
+      {data && <Soon />}
     </main>
   );
 }
