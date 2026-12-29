@@ -14,6 +14,7 @@ export function useRecorder(onNote: (note: Blob) => void, onError: (message: str
   const wave = useRef<HTMLDivElement>(null);
   const session = useRef<Session | null>(null);
   const starting = useRef(false);
+  const left = useRef(false);
   const deliver = useRef(onNote);
   deliver.current = onNote;
 
@@ -38,6 +39,13 @@ export function useRecorder(onNote: (note: Blob) => void, onError: (message: str
       starting.current = false;
       audio.close();
       return onError("Allow microphone access, then tap again.");
+    }
+    // They may have left the chat while the phone was asking for access.
+    if (left.current) {
+      starting.current = false;
+      stream.getTracks().forEach((track) => track.stop());
+      audio.close();
+      return;
     }
     const analyser = audio.createAnalyser();
     analyser.fftSize = 512;
@@ -75,7 +83,13 @@ export function useRecorder(onNote: (note: Blob) => void, onError: (message: str
   }
 
   // Leaving the chat throws the recording away.
-  useEffect(() => () => stop(false), []);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      stop(false);
+    };
+  }, []);
 
   return { active, seconds, wave, start, cancel: () => stop(false), send: () => stop(true) };
 }
