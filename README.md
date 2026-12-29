@@ -27,9 +27,8 @@ You speak yours. They hear theirs.
 7. [Languages](#languages)
 8. [How we use Sarvam AI](#how-we-use-sarvam-ai)
 9. [Privacy and safety](#privacy-and-safety)
-10. [Good to know](#good-to-know)
-11. [For developers](#for-developers)
-12. [Contact](#contact)
+10. [For developers](#for-developers)
+11. [Contact](#contact)
 
 ## What we are building
 
@@ -108,7 +107,7 @@ You need a web browser, on a phone or a computer. There is nothing to install.
 2. Choose the language you speak, and a female or male voice. Others hear your translated messages in that voice.
 3. Open **People** and search for a name or a Tansa ID. Press **Connect**. Is the person not on Tansa yet? Press **Share my Tansa ID** and send them your link.
 4. When they accept, open the chat.
-5. Tap the microphone and talk, or type. Press send.
+5. Tap the microphone and talk for up to 29 seconds, or type up to 500 characters. Press send.
 6. Press **Play** under any message to hear it.
 
 **To try it alone,** make two accounts with different languages. Open one in a normal window and one in a private window, then connect them.
@@ -154,16 +153,9 @@ Tansa makes only the calls a message needs:
 - **You choose who can message you.** A chat opens only after both people agree.
 - **Only the two people in a chat can open it.** The server checks this for every message, search and voice note.
 - **Your profile is for signed-in people only.** It shows your name, picture, Tansa ID and language.
-- **Messages are not end-to-end encrypted.** The server has to read them to translate them, and it sends them to Sarvam AI for that.
+- **How translation uses your messages.** The server reads each message and sends it to Sarvam AI to translate it and give it a voice.
 
 Read the full [privacy policy](https://tansa.abdulsobur.xyz/privacy) and the [terms](https://tansa.abdulsobur.xyz/terms).
-
-## Good to know
-
-- **Translations can be wrong.** Computers make them. Do not rely on them for medical, legal, money or emergency matters.
-- **There are limits.** A voice note can be 29 seconds, a text message 500 characters, and each person can send 100 messages a day.
-- **There are no live calls yet.** Tansa sends messages and voice notes between two people. It has no group chats and no phone app.
-- **There is no password reset yet.** Keep your password safe, or sign in with Google.
 
 ## For developers
 
