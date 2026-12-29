@@ -1,7 +1,8 @@
 import { after } from "next/server";
-import { addMessage, checkLimit, earlier, messages, openChat, prepare } from "../../../../lib/chat.ts";
+import { addMessage, checkLimit, earlier, messages, openChat, pickLanguage, prepare } from "../../../../lib/chat.ts";
 import { GREETINGS, isGreeting } from "../../../../lib/greetings.ts";
 import { Fail, route } from "../../../../lib/http.ts";
+import { isLanguage } from "../../../../lib/languages.ts";
 import { speech } from "../../../../lib/sarvam.ts";
 import { hearNote, translateFor } from "../../../../lib/translate.ts";
 
@@ -11,17 +12,29 @@ type Context = { params: Promise<{ username: string }> };
 const AUDIO = ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"];
 const MAX_AUDIO = 2 * 1024 * 1024;
 
-export const GET = route<Context>(async (me, request, { params }) => {
-  const peer = await openChat(me, (await params).username);
+export const GET = route<Context>(async (user, request, { params }) => {
+  const { me, peer } = await openChat(user, (await params).username);
   const search = new URL(request.url).searchParams;
   const before = Number(search.get("before")), from = Number(search.get("from"));
   if (Number.isSafeInteger(before) && before > 0) return earlier(me, peer, before, Number.isSafeInteger(from) && from > 0 ? from : null);
   const { id: _id, ...person } = peer;
-  return { peer: person, messages: await messages(me, peer) };
+  return { peer: person, language: me.language, messages: await messages(me, peer) };
 });
 
-export const POST = route<Context>(async (me, request, { params }) => {
-  const peer = await openChat(me, (await params).username);
+/** Choose the language you use in this chat. */
+export const PUT = route<Context>(async (user, request, { params }) => {
+  const { me, peer } = await openChat(user, (await params).username);
+  const language: unknown = (await request.json().catch(() => null))?.language;
+  if (!isLanguage(language)) throw new Fail(400, "Choose a language.");
+  await pickLanguage(me, peer, language);
+  return { language };
+});
+
+export const POST = route<Context>(async (user, request, { params }) => {
+  const { me, peer } = await openChat(user, (await params).username);
+  // The language on the sender's screen when they pressed send.
+  const language = new URL(request.url).searchParams.get("language");
+  if (isLanguage(language)) me.language = language;
   await checkLimit(me);
   const mime = (request.headers.get("content-type") ?? "").split(";")[0];
   let id: number;

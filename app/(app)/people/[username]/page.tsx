@@ -9,5 +9,5 @@ export default async function Page({ params }: { params: Promise<{ username: str
   const username = decodeURIComponent((await params).username);
   const me = await getMe();
   if (!me) redirect(`/?add=${encodeURIComponent(username)}`);
-  return <Profile key={username} username={username} language={me.language} />;
+  return <Profile key={username} username={username} />;
 }

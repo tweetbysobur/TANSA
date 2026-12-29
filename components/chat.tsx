@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, ChevronLeft, Mic, Pause, Play, Plus, X } from "lucide-react";
+import { ArrowUp, ChevronDown, ChevronLeft, Mic, Pause, Play, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { api, postJson } from "../lib/api.ts";
@@ -7,10 +7,11 @@ import type { Message, Person } from "../lib/chat.ts";
 import { GREETINGS, type Greeting } from "../lib/greetings.ts";
 import { LANGUAGES, type Language } from "../lib/languages.ts";
 import { usePoll } from "../lib/use-poll.ts";
+import { useHome } from "./shell.tsx";
 import { Avatar } from "./ui.tsx";
 import { Recorder, useRecorder } from "./recorder.tsx";
 
-type Chat = { peer: Person; messages: Message[] };
+type Chat = { peer: Person; language: Language; messages: Message[] };
 type Side = "original" | "translated";
 
 const HOUR = 60 * 60 * 1000;
@@ -27,18 +28,23 @@ function Stamp({ at }: { at: string }) {
   );
 }
 
+const option = (code: Language) => <option key={code} value={code}>{LANGUAGES[code].name}</option>;
+
 const Dots = ({ label }: { label: string }) => (
   <span className="dots" role="status" aria-label={label}><i /><i /><i /></span>
 );
 
-export function ChatView({ username, language, target }: { username: string; language: Language; target: number | null }) {
+export function ChatView({ username, language: main, target }: { username: string; language: Language; target: number | null }) {
   const url = `/api/chat/${encodeURIComponent(username)}`;
   const { data, setData, error } = usePoll<Chat>(url, 3);
+  const [picked, setPicked] = useState<Language | null>(null);
+  const language = picked ?? data?.language ?? main;
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
   const [menu, setMenu] = useState(false);
   const [playing, setPlaying] = useState("");
+  const home = useHome();
   const player = useRef<HTMLAudioElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -133,8 +139,22 @@ export function ChatView({ username, language, target }: { username: string; lan
     }
   }
 
+  const sendUrl = `${url}?language=${language}`;
+
+  async function pick(next: Language) {
+    const before = picked;
+    setPicked(next);
+    setNotice("");
+    try {
+      await api(url, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ language: next }) });
+    } catch (problem) {
+      setPicked(before);
+      setNotice((problem as Error).message);
+    }
+  }
+
   const recorder = useRecorder(
-    (note) => send(() => api(url, { method: "POST", headers: { "content-type": note.type.split(";")[0] }, body: note })),
+    (note) => send(() => api(sendUrl, { method: "POST", headers: { "content-type": note.type.split(";")[0] }, body: note })),
     setNotice,
   );
 
@@ -144,12 +164,12 @@ export function ChatView({ username, language, target }: { username: string; lan
     const draft = text;
     setText("");
     field.current?.focus();
-    if (!(await send(() => postJson(url, { text: draft })))) setText(draft);
+    if (!(await send(() => postJson(sendUrl, { text: draft })))) setText(draft);
   }
 
   function greet(greeting: Greeting) {
     setMenu(false);
-    send(() => postJson(url, { greeting }));
+    send(() => postJson(sendUrl, { greeting }));
   }
 
   function play(id: number, side: Side) {
@@ -173,11 +193,21 @@ export function ChatView({ username, language, target }: { username: string; lan
   };
 
   const name = LANGUAGES[language].name;
+  const yours = home.data?.languages ?? [main];
+  const others = (Object.keys(LANGUAGES) as Language[]).filter((code) => !yours.includes(code));
   return (
     <>
       <header className="bar chat">
         <Link className="icon" href="/chats" aria-label="Back to chats"><ChevronLeft size={26} strokeWidth={1.8} /></Link>
-        {data && <><Avatar size="small" username={data.peer.username} photo={data.peer.photo} /><div className="who"><h1><Link href={`/people/${data.peer.username}`}>{data.peer.name}</Link></h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div></>}
+        {data && <><Avatar size="small" username={data.peer.username} photo={data.peer.photo} /><div className="who"><h1><Link href={`/people/${data.peer.username}`}>{data.peer.name}</Link></h1><p>Speaks {LANGUAGES[data.peer.language].name}</p></div>
+          <label className="mine-lang">
+            <span className="sr">Your language in this chat</span>
+            <select value={language} disabled={recorder.active || sending} onChange={(e) => pick(e.target.value as Language)}>
+              <optgroup label="Languages you speak">{yours.map(option)}</optgroup>
+              {others.length > 0 && <optgroup label="More languages">{others.map(option)}</optgroup>}
+            </select>
+            <span aria-hidden="true">{name}<ChevronDown size={16} strokeWidth={2.2} /></span>
+          </label></>}
       </header>
       <main className="thread">
         {!data && error && <p role="alert">{error}</p>}

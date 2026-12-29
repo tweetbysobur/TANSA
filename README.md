@@ -54,7 +54,7 @@ People in India speak many languages. Relatives, friends and colleagues often do
 
 ## How Tansa solves it
 
-Translation happens inside the conversation. You set your language once, and you never pick it again.
+Translation happens inside the conversation. You set your main language once. If you speak more than one, you can pick another for any chat.
 
 This is what happens when you send a voice note:
 
@@ -104,7 +104,7 @@ Words like "phone" and "Sunday" sometimes stay in English. We ask Mayura for its
 You need a web browser, on a phone or a computer. There is nothing to install.
 
 1. Open [tansa.abdulsobur.xyz](https://tansa.abdulsobur.xyz) and press **Create your account**. Use Google, or a username and a password. Your username is your **Tansa ID**.
-2. Choose the language you speak, and a female or male voice. Others hear your translated messages in that voice.
+2. Choose your main language, and a female or male voice. Others hear your translated messages in that voice.
 3. Open **People** and search for a name or a Tansa ID. Press **Connect**. Is the person not on Tansa yet? Press **Share my Tansa ID** and send them your link.
 4. When they accept, open the chat.
 5. Tap the microphone and talk for up to 29 seconds, or type up to 500 characters. Press send.
@@ -124,7 +124,9 @@ You need a web browser, on a phone or a computer. There is nothing to install.
 | Fix a translation that did not arrive | Press **Try again** on the message |
 | Share your profile | Press **Share my Tansa ID** |
 | Change your picture | In **Settings**, upload a photo or pick one of 12 characters |
-| Change your language or voice | In **Settings**. New messages use it, and older ones stay as they are |
+| Add every language you speak | In **Settings**, tick as many of the 11 as you like. People see them on your profile |
+| Use another language with one person | Open the chat and tap the language at the top. You then speak, read and hear that language there |
+| Change your main language or voice | In **Settings**. New messages use it, and older ones stay as they are |
 
 ## Languages
 
@@ -152,7 +154,7 @@ Tansa makes only the calls a message needs:
 
 - **You choose who can message you.** A chat opens only after both people agree.
 - **Only the two people in a chat can open it.** The server checks this for every message, search and voice note.
-- **Your profile is for signed-in people only.** It shows your name, picture, Tansa ID and language.
+- **Your profile is for signed-in people only.** It shows your name, picture, Tansa ID and languages.
 - **How translation uses your messages.** The server reads each message and sends it to Sarvam AI to translate it and give it a voice.
 
 Read the full [privacy policy](https://tansa.abdulsobur.xyz/privacy) and the [terms](https://tansa.abdulsobur.xyz/terms).

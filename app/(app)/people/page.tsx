@@ -6,7 +6,7 @@ import { useHome } from "../../../components/shell.tsx";
 import { Avatar } from "../../../components/ui.tsx";
 import { api, postJson } from "../../../lib/api.ts";
 import type { Person, Relation } from "../../../lib/chat.ts";
-import { LANGUAGES } from "../../../lib/languages.ts";
+import { shortLanguages } from "../../../lib/languages.ts";
 
 type Entry = Person & { relation: Relation };
 
@@ -45,7 +45,7 @@ export default function Page() {
     <div key={p.username} className={relation === "received" ? "row ask" : "row"}>
       <Link className="person" href={`/people/${p.username}`}>
       <Avatar username={p.username} photo={p.photo} />
-      <span className="main"><b>{p.name}</b><span>{p.name.toLowerCase() === p.username ? "" : `@${p.username}, `}speaks {LANGUAGES[p.language].name}</span></span>
+      <span className="main"><b>{p.name}</b><span>{p.name.toLowerCase() === p.username ? "" : `@${p.username}, `}speaks {shortLanguages(p.languages)}</span></span>
       </Link>
       {relation === "none" && <button className="button small" onClick={() => act(p, "connect")}>Connect</button>}
       {relation === "sent" && <button className="button small line" onClick={() => act(p, "decline")}>Cancel</button>}

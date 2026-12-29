@@ -576,3 +576,25 @@ html:has(.d-page) { scroll-behavior: smooth; }
 .page .soon { margin-top: 2rem; }
 @media (min-width: 56rem) { .page .soon { display: none; } }
 @media (min-width: 56rem) and (max-height: 48rem) { .side .soon { display: none; } .page .soon { display: block; } }
+
+/* Languages: chips in Settings, and the picker at the top of a chat */
+.field.also { display: block; padding: 1rem 0 1.1rem; }
+.also legend { float: left; width: 100%; margin-bottom: 0.7rem; }
+.chips { clear: both; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips label { position: relative; cursor: pointer; }
+.field .chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chips span { display: grid; place-items: center; height: 44px; padding: 2px 1.05rem 0; border-radius: 22px; background: var(--fill); transition: background-color 0.15s; }
+.chips input:checked + span { background: var(--lemon); color: var(--on-lemon); }
+.chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.also .hint { display: block; margin-top: 0.8rem; font-weight: 400; }
+.also .button { width: 100%; margin-top: 0.9rem; }
+.bar.chat .who { flex: 1; }
+.who h1, .who p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mine-lang { position: relative; flex: none; display: block; margin-right: 0.5rem; }
+.mine-lang > span[aria-hidden] { display: flex; align-items: center; gap: 0.3rem; height: 44px; padding: 2px 0.75rem 0 1rem; border-radius: 22px; background: var(--fill); font-weight: 550; }
+.mine-lang svg { margin-top: -2px; }
+.mine-lang select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; font-size: 1rem; }
+.mine-lang select:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mine-lang select:disabled + span { opacity: 0.5; }
+.person-page .speaks { max-width: 24rem; text-align: left; }
+.speaks b { flex: none; }

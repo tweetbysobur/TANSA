@@ -41,12 +41,12 @@ Relatives who live outside India can use Tansa too. Nothing in the app limits it
 
 ## 7. Proposed Solution
 
-Tansa puts translation inside the conversation. Nobody copies text, switches apps or picks a language for each message. Each person sets their language once. After that, every message arrives as text and voice in the recipient's language, with the original beside it.
+Tansa puts translation inside the conversation. Nobody copies text, switches apps or picks a language for each message. Each person sets a main language once, and can pick another language for any chat. Every message arrives as text and voice in the recipient's language, with the original beside it.
 
 ## 8. How Tansa Works
 
 1. You sign up with Google, or with a username and password. The username is your Tansa ID.
-2. You choose the language you speak and a female or male voice. Others hear your translated messages in that voice.
+2. You choose your main language and a female or male voice. Others hear your translated messages in that voice.
 3. You find someone by name or Tansa ID, or send them your invite link.
 4. You send a connection request. They accept or decline it.
 5. Once they accept, you both can send text and voice notes.
@@ -61,20 +61,21 @@ Nobody can message you until you have both agreed to connect.
 - Sign up and sign in with Google, or with a username and password.
 - A unique Tansa ID for every user.
 - An automatic cartoon avatar. You can pick one of 12 characters or upload a photo.
-- Settings for your name, email, language, voice, picture and password.
+- Settings for your name, email, languages, voice, picture and password.
 - Optional email verification.
 
 **Finding people**
 
-- A People page that lists users with their name, Tansa ID, picture and language.
+- A People page that lists users with their name, Tansa ID, picture and languages.
 - Search by name or Tansa ID.
-- A profile page for every user, with their picture, name, Tansa ID and language.
+- A profile page for every user, with their picture, name, Tansa ID and languages.
 - A shareable link that opens your profile, even for someone who still has to sign up. Profiles are visible to signed-in users only.
 - Connection requests that you can accept, decline or cancel.
 
 **Conversations**
 
 - Text messages and voice notes.
+- A list of every language you speak, and a language picker in each chat. You speak, read and hear the one you pick.
 - Automatic translation into the recipient's language.
 - Translated audio for text messages and for voice notes.
 - The original and the translation together in each message. You can also play the original recording.
@@ -152,7 +153,7 @@ The code is in `lib/translate.ts` (order of steps), `lib/sarvam.ts` (API calls) 
 - **Voice and text are equal.** Every message can be read and heard.
 - **Consent before contact.** A chat opens only after both people agree.
 - **The original stays visible.** The translation never replaces what the person said.
-- **Few steps.** You set your language once. Nothing asks for it again when you send a message.
+- **Few steps.** You set your main language once. Nothing asks for it again when you send a message.
 - **Every script reads well.** Tansa uses Anek, a typeface family that covers every script it supports.
 - **A calm interface.** White, dark green text and lemon green for actions, with white text on lemon.
 
@@ -165,7 +166,7 @@ Tansa today is a web application for one-to-one conversations between connected 
 - Only the two people in a chat can open its messages and voice notes in the app. The server checks this on every request.
 - Messages are not end-to-end encrypted. The server has to read them to translate them, and the person running Tansa has access to the database.
 - Sarvam AI receives message text and voice notes to transcribe, translate and speak them.
-- Anyone signed in can see your name, Tansa ID, language and picture.
+- Anyone signed in can see your name, Tansa ID, languages and picture.
 - Passwords are stored hashed. API keys stay on the server.
 - Voice notes and photos are stored in the database, not in public file storage.
 - To delete an account or get a copy of its data, a user has to contact us. The app has no button for either yet.

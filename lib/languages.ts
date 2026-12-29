@@ -17,4 +17,10 @@ export type Language = keyof typeof LANGUAGES;
 export type Gender = "female" | "male";
 
 export const isLanguage = (value: unknown): value is Language => typeof value === "string" && Object.hasOwn(LANGUAGES, value);
+/** "Hindi, Tamil and English" */
+export const nameLanguages = (list: Language[]) => new Intl.ListFormat("en-GB").format(list.map((code) => LANGUAGES[code].name));
+/** The same for a small space: "Hindi, Tamil and 3 more" */
+export const shortLanguages = (list: Language[]) =>
+  list.length > 3 ? `${LANGUAGES[list[0]].name}, ${LANGUAGES[list[1]].name} and ${list.length - 2} more` : nameLanguages(list);
+
 export const isGender = (value: unknown): value is Gender => value === "female" || value === "male";

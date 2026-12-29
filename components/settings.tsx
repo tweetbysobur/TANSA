@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { api } from "../lib/api.ts";
 import { authClient } from "../lib/auth-client.ts";
 import { chime, readySound } from "../lib/chime.ts";
-import { LANGUAGES, type Gender, type Language } from "../lib/languages.ts";
+import { LANGUAGES, nameLanguages, type Gender, type Language } from "../lib/languages.ts";
 import { squarePhoto } from "../lib/photo.ts";
 import { SIGN_OUT, useConfirm, type Ask } from "./confirm.tsx";
 import { EmailStatus } from "./email-status.tsx";
@@ -17,7 +17,7 @@ import { Avatar } from "./ui.tsx";
 
 type Props = {
   name: string; username: string; language: Language; gender: Gender; contactEmail: string;
-  photo: number | null; hasPassword: boolean;
+  photo: number | null; hasPassword: boolean; languages: Language[];
 };
 type Note = { text: string; bad?: boolean };
 
@@ -29,7 +29,9 @@ export function Settings(me: Props) {
   const [dirty, setDirty] = useState(false);
   const [changing, setChanging] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [language, setLanguage] = useState(me.language);
+  const [languages, setLanguages] = useState(me.languages); // main one first, as saved
+  const [also, setAlso] = useState(me.languages.slice(1)); // as ticked on screen
+  const language = languages[0];
   const [gender, setGender] = useState(me.gender);
   const { confirm, ask: open } = useConfirm();
   const picker = useRef<HTMLInputElement>(null);
@@ -77,10 +79,24 @@ export function Settings(me: Props) {
     run: async () => { await api("/api/avatar", { method: "DELETE" }); saved("Avatar reset"); },
   });
 
+  async function saveLanguages(next: Language[], done: string) {
+    await api("/api/languages", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ languages: next }) });
+    setLanguages(next);
+    setAlso(next.slice(1));
+    saved(done);
+  }
+
   const chooseLanguage = (next: Language) => ask({
-    title: `Change your language to ${LANGUAGES[next].name}?`, text: `New messages will reach you in ${LANGUAGES[next].name}. Older messages stay as they are.`, action: "Change",
-    run: async () => { await update({ language: next }, `You now speak ${LANGUAGES[next].name}`); setLanguage(next); },
+    title: `Make ${LANGUAGES[next].name} your main language?`, text: "New messages will reach you in it, except in chats where you picked another language. Older messages stay as they are.", action: "Change",
+    // Swapping with a language you also speak keeps both.
+    run: () => saveLanguages([next, ...languages.slice(1).map((code) => (code === next ? language : code))], `Your main language is ${LANGUAGES[next].name}`),
   });
+
+  const saveAlso = () => ask({
+    title: "Save your languages?", text: `People will see that you speak ${nameLanguages([language, ...also])}.`, action: "Save",
+    run: () => saveLanguages([language, ...also], "Languages updated"),
+  });
+  const newLanguages = also.length !== languages.length - 1 || also.some((code) => !languages.includes(code));
 
   const chooseVoice = (next: Gender) => ask({
     title: `Use the ${next} voice?`, text: "Others will hear your new translated messages in this voice.", action: "Change",
@@ -170,11 +186,24 @@ export function Settings(me: Props) {
       <h2>Language and voice</h2>
       <div className="group">
         <label className="field">
-          <span>I speak</span>
+          <span>Main language</span>
           <select value={language} onChange={(e) => chooseLanguage(e.target.value as Language)}>
             {Object.entries(LANGUAGES).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
           </select>
         </label>
+        <fieldset className="field also">
+          <legend>I also speak</legend>
+          <span className="chips">
+            {(Object.keys(LANGUAGES) as Language[]).filter((code) => code !== language).map((code) => (
+              <label key={code}>
+                <input type="checkbox" checked={also.includes(code)} onChange={(e) => setAlso(e.target.checked ? [...also, code] : also.filter((c) => c !== code))} />
+                <span>{LANGUAGES[code].name}</span>
+              </label>
+            ))}
+          </span>
+          <span className="hint">In any chat, tap the language at the top to pick the one you want to use there.</span>
+          {newLanguages && <button type="button" className="button" onClick={saveAlso}>Save languages</button>}
+        </fieldset>
         <fieldset className="field">
           <legend className="sr">My translated voice</legend>
           <span aria-hidden="true">Voice</span>

@@ -10,7 +10,7 @@ export default function Page() {
 
       <h2>What we store</h2>
       <ul>
-        <li>Your username, name, language and translated voice choice.</li>
+        <li>Your username, name, languages and translated voice choice.</li>
         <li>Your password in scrambled (hashed) form. We cannot read it.</li>
         <li>Your email, only if you add it or sign in with Google.</li>
         <li>If you sign in with Google: your name, email, profile picture address and the sign-in tokens Google returns.</li>
@@ -33,13 +33,13 @@ export default function Page() {
       </ul>
 
       <h2>Who can see it</h2>
-      <p>Only you and the person you chat with can open your messages and voice notes in the app. Everyone signed in to Tansa can see your name, username, language and picture on the People page and on your profile, and can send you a connection request. The person running Tansa has access to the database. Messages are not end-to-end encrypted.</p>
+      <p>Only you and the person you chat with can open your messages and voice notes in the app. Everyone signed in to Tansa can see your name, username, languages and picture on the People page and on your profile, and can send you a connection request. The person running Tansa has access to the database. Messages are not end-to-end encrypted.</p>
 
       <h2>How long we keep it</h2>
       <p>We keep it until you ask us to delete your account. You can remove your profile photo yourself in Settings.</p>
 
       <h2>Your choices</h2>
-      <p>You can change your name, email, language and voice in Settings. To get a copy of your data or delete your account, <a href={CONTACT}>contact us</a>. That page is public, so give only your username and never your password.</p>
+      <p>You can change your name, email, languages and voice in Settings. To get a copy of your data or delete your account, <a href={CONTACT}>contact us</a>. That page is public, so give only your username and never your password.</p>
 
       <h2>Children</h2>
       <p>Tansa is for people aged 13 and over.</p>

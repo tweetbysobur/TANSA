@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useState } from "react";
 import { postJson } from "../lib/api.ts";
 import type { Person, Relation } from "../lib/chat.ts";
-import { LANGUAGES, type Language } from "../lib/languages.ts";
+import { LANGUAGES, nameLanguages, type Language } from "../lib/languages.ts";
 import { usePoll } from "../lib/use-poll.ts";
 import { ShareId } from "./share-id.tsx";
 import { useHome } from "./shell.tsx";
 import { Avatar } from "./ui.tsx";
 
 /** One person's page. Your own share link opens yours. */
-export function Profile({ username, language }: { username: string; language: Language }) {
-  const { data: person, error, load } = usePoll<Person & { relation: Relation | "me" }>(`/api/people/${encodeURIComponent(username)}`, 8);
+export function Profile({ username }: { username: string }) {
+  const { data: person, error, load } = usePoll<Person & { mine: Language; theirs: Language; relation: Relation | "me" }>(`/api/people/${encodeURIComponent(username)}`, 8);
   const home = useHome();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export function Profile({ username, language }: { username: string; language: La
   const back = <Link className="back" href="/people"><ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />People</Link>;
   if (!person) return <main className="page">{back}{error && <p role="alert" className="soft">{error}</p>}</main>;
 
-  const theirs = LANGUAGES[person.language].name, mine = LANGUAGES[language].name;
+  const theirs = LANGUAGES[person.theirs].name, mine = LANGUAGES[person.mine].name;
   return (
     <main className="page settings">
       {back}
@@ -41,13 +41,13 @@ export function Profile({ username, language }: { username: string; language: La
         <Avatar username={person.username} photo={person.photo} size="large" />
         <h1 className="display">{person.name}</h1>
         <p className="soft">@{person.username}</p>
-        <p className="speaks"><b lang={person.language}>{LANGUAGES[person.language].letter}</b>Speaks {theirs}</p>
+        <p className="speaks"><b lang={person.language}>{LANGUAGES[person.language].letter}</b><span>Speaks {nameLanguages(person.languages)}</span></p>
         {person.relation === "me" ? <>
           <p className="soft">This is how people see you on Tansa.</p>
           <ShareId username={person.username} className="button">Share my profile</ShareId>
           <Link className="button line" href="/settings">Edit in Settings</Link>
         </> : <>
-          <p className="soft">{person.language === language ? `You both speak ${mine}.` : `You use ${mine}. ${person.name} reads and hears it in ${theirs}.`}</p>
+          <p className="soft">{person.theirs === person.mine ? `You both use ${mine}.` : `You use ${mine}. ${person.name} reads and hears it in ${theirs}.`}</p>
           {person.relation === "none" && <button className="button" disabled={busy} onClick={() => act("connect")}>Connect</button>}
           {person.relation === "sent" && <><p>Request sent. You can chat when they accept.</p><button className="button line" disabled={busy} onClick={() => act("decline")}>Cancel request</button></>}
           {person.relation === "received" && <><p>{person.name} wants to connect with you.</p><button className="button" disabled={busy} onClick={() => act("connect")}>Accept</button><button className="button line" disabled={busy} onClick={() => act("decline")}>Decline</button></>}

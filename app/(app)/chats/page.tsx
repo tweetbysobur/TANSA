@@ -4,7 +4,7 @@ import { useHome } from "../../../components/shell.tsx";
 import { ShareId } from "../../../components/share-id.tsx";
 import { Soon } from "../../../components/soon.tsx";
 import { Avatar } from "../../../components/ui.tsx";
-import { LANGUAGES } from "../../../lib/languages.ts";
+import { shortLanguages } from "../../../lib/languages.ts";
 
 function when(at: string) {
   const date = new Date(at);
@@ -29,7 +29,7 @@ export default function Page() {
       {data?.chats.map((p) => (
         <Link key={p.username} className={p.unread ? "row unread" : "row"} href={`/chats/${p.username}`}>
           <Avatar username={p.username} photo={p.photo} />
-          <span className="main"><b>{p.name}</b><span>{p.last ?? `Speaks ${LANGUAGES[p.language].name}`}</span></span>
+          <span className="main"><b>{p.name}</b><span>{p.last ?? `Speaks ${shortLanguages(p.languages)}`}</span></span>
           {p.unread ? <i className="pip" role="img" aria-label="Unread" /> : p.at && <time className="soft">{when(p.at)}</time>}
         </Link>
       ))}

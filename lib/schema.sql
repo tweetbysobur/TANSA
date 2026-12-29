@@ -70,3 +70,17 @@ where exists (select 1 from first)
   and u."contactEmail" is not null
   and not (u."emailVerified" and lower(u.email) = lower(u."contactEmail"))
   and not exists (select 1 from email_check c where c.user_id = u.id);
+
+-- Languages a person speaks besides their main one, which is on "user".
+create table if not exists speaks (
+  user_id text primary key references "user"(id) on delete cascade,
+  languages text[] not null
+);
+
+-- The language a person picked for one chat. Without a row, the chat uses their main language.
+create table if not exists chat_language (
+  person text not null references "user"(id) on delete cascade,
+  peer text not null references "user"(id) on delete cascade,
+  language text not null,
+  primary key (person, peer)
+);

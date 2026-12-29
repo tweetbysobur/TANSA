@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { authClient } from "../lib/auth-client.ts";
 import type { Home } from "../lib/chat.ts";
+import type { Language } from "../lib/languages.ts";
 import { takeInvite } from "../lib/invite.ts";
 import { usePoll } from "../lib/use-poll.ts";
 import { ChatHistory } from "./chat-history.tsx";
@@ -13,7 +14,7 @@ import { ShareId } from "./share-id.tsx";
 import { Soon } from "./soon.tsx";
 import { Logo } from "./ui.tsx";
 
-const HomeContext = createContext<{ data: (Home & { me: string }) | null; error: string; load: () => Promise<void> } | null>(null);
+const HomeContext = createContext<{ data: (Home & { me: string; languages: Language[] }) | null; error: string; load: () => Promise<void> } | null>(null);
 export const useHome = () => useContext(HomeContext)!;
 
 const TABS = [
@@ -24,7 +25,7 @@ const TABS = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const home = usePoll<Home & { me: string }>("/api/home", 8);
+  const home = usePoll<Home & { me: string; languages: Language[] }>("/api/home", 8);
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => menu.current?.close(), [path]);
   const { confirm, ask } = useConfirm();

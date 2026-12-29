@@ -36,7 +36,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "start", name: "Quick start", about: "From sign up to your first chat", body: <>
           <ol className="d-steps">
             <li><h3>Create an account</h3><p><Link href="/join">Sign up</Link> with Google or a username and password. You do not need a phone number or an email.</p></li>
-            <li><h3>Choose your language and voice</h3><p>The language is the one you speak and read. The voice, female or male, is the one others hear when your messages are translated.</p></li>
+            <li><h3>Choose your language and voice</h3><p>This is your main language, the one you speak and read. You can add more in Settings. The voice, female or male, is the one others hear when your messages are translated.</p></li>
             <li><h3>Find your person</h3><p>Open People and search a name or Tansa ID. You can also tap Share my Tansa ID in Settings and send the invite link.</p></li>
             <li><h3>Connect and talk</h3><p>Tap Connect. When they accept, the chat opens for both of you. Hold a conversation by voice or text.</p></li>
           </ol>
@@ -46,10 +46,11 @@ export const CHAPTERS: Chapter[] = [
             ["Voice notes", "Record up to 29 seconds. The other person gets the text and a spoken translation. They can also play your own recording."],
             ["Text messages", "Type up to 500 characters. The translation is read aloud too, for anyone who finds reading hard."],
             ["Both languages, side by side", "Each message keeps the original next to the translation."],
+            ["More than one language", "Add every language you speak in Settings. In any chat, tap the language at the top to pick the one you use there."],
             ["Quick messages", "One tap sends “Have you eaten?”, “I miss you.”, “Can I call you this evening?” or a good morning."],
             ["Tansa ID", "Your username. Share it as a link that opens your profile, even for people who still have to sign up."],
-            ["Profiles", "Each person has a page with their picture, language and Tansa ID, and a button to connect or message."],
-            ["People", "Everyone with an account, with their picture and language. You must both agree before a chat opens."],
+            ["Profiles", "Each person has a page with their picture, languages and Tansa ID, and a button to connect or message."],
+            ["People", "Everyone with an account, with their picture and languages. You must both agree before a chat opens."],
             ["Avatars", "Everyone gets a cartoon character drawn from their Tansa ID. Pick one of 12, or upload a photo."],
             ["Chat history", "The side menu lists your chats and marks unread ones. Search finds people and any message, in either language, and opens the chat at that message."],
           ]} />
@@ -156,8 +157,10 @@ export const CHAPTERS: Chapter[] = [
       </> },
       { id: "database", name: "Database", about: "What each table holds", body: <>
           <Table head={["Table", "Holds"]} rows={[
-            [<code>user</code>, "Name, username, language, voice choice and optional email"],
+            [<code>user</code>, "Name, username, main language, voice choice and optional email"],
             [<><code>account</code> <code>session</code></>, "Sign-in methods, hashed passwords and signed-in devices"],
+            [<code>speaks</code>, "The other languages a person speaks"],
+            [<code>chat_language</code>, "The language a person picked for one chat"],
             [<code>connection</code>, "Two people, who asked, and whether the other accepted"],
             [<code>message</code>, "The original, its English, the translation, both languages and the state"],
             [<code>audio</code>, "The recording and the spoken translation, as bytes"],
@@ -177,6 +180,8 @@ export const CHAPTERS: Chapter[] = [
               [<code>GET /api/search?q=</code>, "Finds messages in your own chats"],
               [<code>GET /api/chat/[username]</code>, "Messages in a chat, and marks them read"],
               [<code>POST /api/chat/[username]</code>, "Sends text, a quick message or a voice note"],
+              [<code>PUT /api/chat/[username]</code>, "Sets the language you use in that chat"],
+              [<code>PUT /api/languages</code>, "Saves every language you speak, main one first"],
               [<code>POST /api/messages/[id]/retry</code>, "Tries a failed translation again"],
               [<code>GET /api/audio/[id]</code>, "Plays the recording or the spoken translation"],
               [<code>GET /api/avatar/[username]</code>, "A person's picture"],
@@ -235,7 +240,7 @@ test/               tests for the translation order`}</Code>
       { id: "privacy", name: "Privacy", about: "Who receives what", body: <>
           <Table head={["Who", "Receives"]} rows={[
             ["The person you chat with", "Your messages, translations and voice notes"],
-            ["Anyone signed in", "Your name, Tansa ID, language and picture"],
+            ["Anyone signed in", "Your name, Tansa ID, languages and picture"],
             ["Sarvam AI", "Message text and voice notes, to translate and speak them"],
             ["Resend", "Your email address, if you ask for a verification link"],
             ["Vercel and Neon", "They host the app and its database"],

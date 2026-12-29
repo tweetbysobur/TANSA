@@ -6,7 +6,7 @@ import { speech } from "./sarvam.ts";
 import type { Me } from "./session.ts";
 import { translateFor } from "./translate.ts";
 
-export interface Person { username: string; name: string; language: Language; photo: number | null }
+export interface Person { username: string; name: string; language: Language; languages: Language[]; photo: number | null }
 export interface Peer extends Person { id: string }
 export interface Message {
   id: number; mine: boolean; voice: boolean; at: string;
@@ -16,12 +16,14 @@ export interface Message {
 export type Relation = "none" | "sent" | "received" | "connected";
 
 const pair = (x: string, y: string) => (x < y ? [x, y] : [y, x]);
+// Everything they speak, main language first.
+const SPEAKS = `array[u.language] || array_remove(coalesce((select sp.languages from speaks sp where sp.user_id = u.id), '{}'), u.language) as languages`;
 const DAILY_LIMIT = 100; // protects Sarvam credits
 const STATUS = `case when m.status = 'working' and m.worked_at < now() - interval '90 seconds' then 'failed' else m.status end`;
 
 export async function findPerson(username: string): Promise<Peer | null> {
   const rows = await query<Peer>(
-    `select u.id, u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo
+    `select u.id, u.username, u.name, u.language, ${SPEAKS}, ${PHOTO_VERSION("av")} as photo
      from "user" u left join avatar av on av.user_id = u.id
      where u.username = $1 and u.language is not null and u.gender is not null`,
     [username.trim().replace(/^@/, "").toLowerCase()],
@@ -53,7 +55,7 @@ export async function decline(me: Me, peer: Peer) {
 
 export async function home(me: Me) {
   const people = await query<Person & { accepted: boolean; incoming: boolean; last: string | null; voice: boolean | null; at: string | null; unread: boolean }>(
-    `select u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo, c.accepted, c.requested_by <> $1 as incoming,
+    `select u.username, u.name, u.language, ${SPEAKS}, ${PHOTO_VERSION("av")} as photo, c.accepted, c.requested_by <> $1 as incoming,
        case when m.sender = $1 then m.original else coalesce(m.translated, m.original) end as last,
        m.voice, m.created_at as at,
        coalesce(m.sender <> $1 and m.id > coalesce(r.last_id, 0), false) as unread
@@ -77,7 +79,7 @@ export type Home = Awaited<ReturnType<typeof home>>;
 /** Everyone with an account, newest first, narrowed by ID or name. */
 export async function directory(me: Me, search: string) {
   return query<Person & { relation: Relation }>(
-    `select u.username, u.name, u.language, ${PHOTO_VERSION("av")} as photo,
+    `select u.username, u.name, u.language, ${SPEAKS}, ${PHOTO_VERSION("av")} as photo,
        case when c.a is null then 'none' when c.accepted then 'connected' when c.requested_by = $1 then 'sent' else 'received' end as relation
      from "user" u
      left join connection c on c.a in ($1, u.id) and c.b in ($1, u.id)
@@ -89,10 +91,42 @@ export async function directory(me: Me, search: string) {
   );
 }
 
-export async function openChat(me: Me, username: string): Promise<Peer> {
+/** Both people in a chat. Each one's `language` is the one they use in this chat. */
+export async function openChat(me: Me, username: string): Promise<{ me: Me; peer: Peer }> {
   const peer = await findPerson(username);
   if (!peer || (await relation(me, peer)) !== "connected") throw new Fail(404, "You are not connected to this person.");
-  return peer;
+  const { mine, theirs } = await chatLanguages(me, peer);
+  return { me: { ...me, language: mine }, peer: { ...peer, language: theirs } };
+}
+
+export async function chatLanguages(me: Me, peer: Peer): Promise<{ mine: Language; theirs: Language }> {
+  const rows = await query<{ person: string; language: Language }>(
+    "select person, language from chat_language where (person = $1 and peer = $2) or (person = $2 and peer = $1)", [me.id, peer.id],
+  );
+  const picked = (id: string) => rows.find((r) => r.person === id)?.language;
+  return { mine: picked(me.id) ?? me.language, theirs: picked(peer.id) ?? peer.language };
+}
+
+export async function pickLanguage(me: Me, peer: Peer, language: Language) {
+  await query(
+    `insert into chat_language (person, peer, language) values ($1, $2, $3)
+     on conflict (person, peer) do update set language = excluded.language`,
+    [me.id, peer.id, language],
+  );
+}
+
+export async function myLanguages(me: Me): Promise<Language[]> {
+  const [row] = await query<{ languages: Language[] }>(`select ${SPEAKS} from "user" u where u.id = $1`, [me.id]);
+  return row.languages;
+}
+
+export async function saveLanguages(me: Me, [main, ...others]: Language[]) {
+  await query(
+    `with u as (update "user" set language = $2 where id = $1)
+     insert into speaks (user_id, languages) values ($1, $3)
+     on conflict (user_id) do update set languages = excluded.languages`,
+    [me.id, main, others],
+  );
 }
 
 export async function messages(me: Me, peer: Peer): Promise<Message[]> {
