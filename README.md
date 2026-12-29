@@ -11,6 +11,7 @@ You speak yours. They hear theirs.
 - **Website:** https://tansa.abdulsobur.xyz
 - **Watch it work:** [the 72 second film](https://abdulsobur.xyz/#tansa)
 - **Docs:** https://tansa.abdulsobur.xyz/docs
+- **Demo script:** [DEMO.md](DEMO.md), every step in plain words
 - **Product details:** [PRODUCT.md](PRODUCT.md)
 - **Talk to us:** [X](https://x.com/tweetbysobur), [Telegram](https://t.me/tweetbysobur) or [email](mailto:tweetbysobur@gmail.com)
 

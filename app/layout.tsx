@@ -12,10 +12,15 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+const description = "Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.";
+
+// Shared links, invites included, show the picture and this text.
 export const metadata: Metadata = {
   metadataBase: new URL("https://tansa.abdulsobur.xyz"),
   title: "Tansa",
-  description: "Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.",
+  description,
+  openGraph: { title: "Tansa. Speak yours, they hear theirs.", description, images: "/og.jpg" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 

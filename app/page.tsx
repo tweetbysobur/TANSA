@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Landing } from "../components/landing.tsx";
 import { USERNAME } from "../lib/invite.ts";
-import { getSession } from "../lib/session.ts";
+import { getMe, getSession } from "../lib/session.ts";
 
 const title = "Tansa. Speak yours, they hear theirs.";
 const description = "Tansa is a multilingual communication platform that connects people across India by enabling seamless conversations in their preferred languages through translated text and voice.";
@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
   const invite = add && USERNAME.test(add) ? add : null;
   // The landing page opens for everyone, even if the account check is down.
   const signedIn = !!(await getSession().catch(() => null));
-  // An invite link goes straight to that person, or to sign up.
-  if (invite) redirect(signedIn ? `/people/${invite}` : `/join?add=${invite}`);
+  // An invite link goes straight to that person, to the last step of a Google sign up, or to sign up.
+  if (invite) redirect(!signedIn ? `/join?add=${invite}` : (await getMe()) ? `/people/${invite}` : `/welcome?add=${invite}`);
   return <Landing signedIn={signedIn} />;
 }
