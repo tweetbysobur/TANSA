@@ -160,21 +160,7 @@ The code is in `lib/translate.ts` (order of steps), `lib/sarvam.ts` (API calls) 
 
 Tansa today is a web application for one-to-one conversations between connected users, by text message and voice note, in 11 languages.
 
-It does not include live calls, group chats or a phone app.
-
-## 15. Current Limitations
-
-- Voice notes can be up to 29 seconds long.
-- Text messages can be up to 500 characters long.
-- Each user can send 100 messages a day.
-- Message search shows the newest 30 matches.
-- Live voice calls are not available.
-- Messages are not end-to-end encrypted.
-- Password reset is not available.
-- Email verification is optional.
-- Computers make the translations and voices, so they can be wrong. Do not rely on them for medical, legal, money or emergency matters.
-
-## 16. Privacy and Security Considerations
+## 15. Privacy and Security Considerations
 
 - Only the two people in a chat can open its messages and voice notes in the app. The server checks this on every request.
 - Messages are not end-to-end encrypted. The server has to read them to translate them, and the person running Tansa has access to the database.
@@ -186,7 +172,7 @@ It does not include live calls, group chats or a phone app.
 
 Full details: https://tansa.abdulsobur.xyz/privacy
 
-## 17. Future Product Direction
+## 16. Future Product Direction
 
 None of these exist today. They are possible next steps.
 
@@ -196,7 +182,7 @@ None of these exist today. They are possible next steps.
 - Better speech recognition and translation quality.
 - Better accessibility and communication experiences.
 
-## 18. Product Positioning
+## 17. Product Positioning
 
 Tansa is a multilingual communication platform. The conversation between two people is the product. Translation and speech technology power it.
 
@@ -207,7 +193,7 @@ Tansa is a multilingual communication platform. The conversation between two peo
 | An AI chatbot | You talk to a person, never to a bot |
 | A social network | It has no feed, posts or followers. It is for private conversations |
 
-## 19. Short Product Description
+## 18. Short Product Description
 
 **One line:** Speak yours. They hear theirs.
 
