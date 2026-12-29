@@ -15,6 +15,9 @@ export const speech: Speech = {
     });
     return result.transcript.trim();
   },
+  async identify(text) {
+    return (await sarvam().text.identifyLanguage({ input: text.slice(0, 1000) })).language_code ?? null;
+  },
   async translate(text, from, to, gender) {
     const result = await sarvam().text.translate({
       input: text.slice(0, 1000),

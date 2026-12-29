@@ -129,9 +129,12 @@ export async function saveLanguages(me: Me, [main, ...others]: Language[]) {
   );
 }
 
+// The original has a voice when it was recorded, or when we wrote and spoke it.
+const SPOKEN = "exists (select 1 from audio s where s.message_id = m.id and s.side = 'original')";
+
 export async function messages(me: Me, peer: Peer): Promise<Message[]> {
   const rows = await query<Message>(
-    `select m.id, m.sender = $3 as mine, m.voice, m.created_at as at, m.original, m.translated,
+    `select m.id, m.sender = $3 as mine, ${SPOKEN} as voice, m.created_at as at, m.original, m.translated,
        m.language, m.to_language as "toLanguage", ${STATUS} as status
      from message m where m.a = $1 and m.b = $2 order by m.id desc limit 100`,
     [...pair(me.id, peer.id), me.id],
@@ -151,7 +154,7 @@ export async function messages(me: Me, peer: Peer): Promise<Message[]> {
 export async function earlier(me: Me, peer: Peer, before: number, from: number | null) {
   const limit = from ? 2000 : 100;
   const rows = await query<Message>(
-    `select m.id, m.sender = $3 as mine, m.voice, m.created_at as at, m.original, m.translated,
+    `select m.id, m.sender = $3 as mine, ${SPOKEN} as voice, m.created_at as at, m.original, m.translated,
        m.language, m.to_language as "toLanguage", ${STATUS} as status
      from message m where m.a = $1 and m.b = $2 and m.id < $4 and m.id >= $5 order by m.id desc limit $6`,
     [...pair(me.id, peer.id), me.id, before, from ?? 0, limit],
@@ -206,11 +209,15 @@ export async function addMessage(
 }
 
 /** Translate a message and give it a voice. Runs after the sender's request has returned. */
-export async function prepare(id: number) {
+export async function prepare(id: number, say = false) {
   try {
     const [note] = await query<{ original: string; english: string | null; language: Language; gender: Gender; to_language: Language; voice: boolean }>(
       "select original, english, language, gender, to_language, voice from message where id = $1", [id],
     );
+    // The sender's own side. The message still goes out if this fails.
+    const own = say && speech.speak(note.original, note.language, note.gender)
+      .then((data) => query(`insert into audio (message_id, side, mime, data) values ($1, 'original', 'audio/mpeg', $2) on conflict do nothing`, [id, data]))
+      .catch((error) => console.error("own voice failed", id, error.message));
     const text = await translateFor(speech, note, note.to_language);
     // Same language and already spoken: the original recording is the voice.
     const voice = note.voice && note.language === note.to_language ? null : await speech.speak(text, note.to_language, note.gender);
@@ -219,6 +226,7 @@ export async function prepare(id: number) {
         `insert into audio (message_id, side, mime, data) values ($1, 'translated', 'audio/mpeg', $2) on conflict do nothing`, [id, voice],
       );
     }
+    await own;
     await query("update message set translated = $2, status = 'ready' where id = $1", [id, text]);
   } catch (error) {
     console.error("prepare failed", id, error instanceof Error ? error.message : error);

@@ -4,7 +4,7 @@ import { GREETINGS, isGreeting } from "../../../../lib/greetings.ts";
 import { Fail, route } from "../../../../lib/http.ts";
 import { isLanguage } from "../../../../lib/languages.ts";
 import { speech } from "../../../../lib/sarvam.ts";
-import { hearNote, translateFor } from "../../../../lib/translate.ts";
+import { hearNote, translateFor, writeIn } from "../../../../lib/translate.ts";
 
 export const maxDuration = 60;
 
@@ -37,7 +37,7 @@ export const POST = route<Context>(async (user, request, { params }) => {
   if (isLanguage(language)) me.language = language;
   await checkLimit(me);
   const mime = (request.headers.get("content-type") ?? "").split(";")[0];
-  let id: number;
+  let id: number, say = false; // say: we wrote the sender's side too, so give it a voice
   if (mime === "application/json") {
     const body = await request.json().catch(() => null);
     const greeting: unknown = body?.greeting;
@@ -45,13 +45,18 @@ export const POST = route<Context>(async (user, request, { params }) => {
       const english = GREETINGS[greeting];
       const original = await translateFor(speech, { original: english, english, language: "en-IN", gender: me.gender }, me.language);
       id = await addMessage(me, peer, { original, english });
-      after(() => prepare(id));
+      after(() => prepare(id, me.language !== "en-IN"));
       return { messages: await messages(me, peer) };
     }
     const text = typeof body?.text === "string" ? body.text.trim() : "";
     if (!text) throw new Fail(400, "Write a message first.");
     if (text.length > 500) throw new Fail(400, "Keep it under 500 characters.");
-    id = await addMessage(me, peer, { original: text, english: null });
+    const written = await writeIn(speech, text, me.language, me.gender).catch((error) => {
+      console.error("write failed", error.statusCode, error.message);
+      return null; // send it as typed
+    });
+    say = Boolean(written);
+    id = await addMessage(me, peer, written ?? { original: text, english: null });
   } else {
     if (!AUDIO.includes(mime)) throw new Fail(415, "This audio format is not supported.");
     if (Number(request.headers.get("content-length") ?? 0) > MAX_AUDIO) throw new Fail(413, "That note is too large.");
@@ -64,6 +69,6 @@ export const POST = route<Context>(async (user, request, { params }) => {
     if (!heard.original) throw new Fail(422, "No speech heard. Try again.");
     id = await addMessage(me, peer, heard, { mime, data });
   }
-  after(() => prepare(id));
+  after(() => prepare(id, say));
   return { messages: await messages(me, peer) };
 });

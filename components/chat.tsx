@@ -178,7 +178,13 @@ export function ChatView({ username, language: main, target }: { username: strin
     if (playing === key) return audio.pause();
     audio.src = `/api/audio/${id}?side=${side}`;
     document.documentElement.style.removeProperty("--played");
-    audio.play().then(() => setPlaying(key)).catch(() => setNotice("Could not play this note."));
+    setNotice("");
+    setPlaying(key); // at once, so a second tap while it loads stops it
+    audio.play().catch((problem) => {
+      if (problem.name === "AbortError") return; // stopped, or another note was tapped
+      setPlaying((now) => (now === key ? "" : now));
+      setNotice("Could not play this note. Tap to try again.");
+    });
   }
 
   const playButton = (id: number, side: Side, label: string) => {

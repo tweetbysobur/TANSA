@@ -76,6 +76,7 @@ Nobody can message you until you have both agreed to connect.
 
 - Text messages and voice notes.
 - A list of every language you speak, and a language picker in each chat. You speak, read and hear the one you pick.
+- English typed in a chat set to another language is written and spoken in that language on your side too.
 - Automatic translation into the recipient's language.
 - Translated audio for text messages and for voice notes.
 - The original and the translation together in each message. You can also play the original recording.

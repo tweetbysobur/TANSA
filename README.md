@@ -128,6 +128,7 @@ You need a web browser, on a phone or a computer. There is nothing to install.
 | Change your picture | In **Settings**, upload a photo or pick one of 12 characters |
 | Add every language you speak | In **Settings**, tick as many of the 11 as you like. People see them on your profile |
 | Use another language with one person | Open the chat and tap the language at the top. You then speak, read and hear that language there |
+| Type in English in a chat set to another language | Tansa writes and speaks your message in that language, then translates it for the other person |
 | Change your main language or voice | In **Settings**. New messages use it, and older ones stay as they are |
 
 ## Languages
