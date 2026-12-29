@@ -3,7 +3,8 @@ import { LANGUAGES } from "./languages.ts";
 import type { Speech } from "./translate.ts";
 
 let client: SarvamAIClient | undefined;
-const sarvam = () => (client ??= new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY! }));
+// When Sarvam is busy, wait 1, 2, 4, then 8 seconds before giving up.
+const sarvam = () => (client ??= new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY!, maxRetries: 4 }));
 
 export const speech: Speech = {
   async hear(audio, mimeType, mode, language) {

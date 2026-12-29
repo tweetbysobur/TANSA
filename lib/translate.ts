@@ -26,9 +26,8 @@ const letters = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 export async function writeIn(speech: Speech, text: string, language: Language, gender: Gender) {
   const latin = /[a-z]/i.test(text) && !/[^\P{L}\p{Script=Latin}]/u.test(text);
   if (language === "en-IN" || !latin) return null;
-  // Mayura leaves English as it is. The detector alone is unsure about very short words such as "hi".
-  const [same, found] = await Promise.all([speech.translate(text, language, "en-IN", gender), speech.identify(text)]);
-  if (found !== "en-IN" && letters(same) !== letters(text)) return null;
+  // The detector is unsure about very short words such as "hi". Mayura leaves those as they are when they are English.
+  if ((await speech.identify(text)) !== "en-IN" && letters(await speech.translate(text, language, "en-IN", gender)) !== letters(text)) return null;
   return { original: await speech.translate(text, "en-IN", language, gender), english: text };
 }
 
