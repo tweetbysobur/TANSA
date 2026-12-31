@@ -273,7 +273,14 @@ p.email-status { justify-content: flex-start; color: var(--accent); gap: 0.4rem;
 .l-hero header nav { display: flex; gap: 1.75rem; }
 .l-hero header nav a { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
 /* Phones: logo and button on the first line, the two links centred under them. */
-@media (max-width: 33.99rem) { .l-hero header { grid-template-columns: 1fr auto; } .l-hero header nav { grid-area: 2 / 1 / auto / -1; justify-self: center; } .l-hero .l-words { padding-top: 1rem; } }
+.l-hero header .l-open { display: none; }
+@media (max-width: 33.99rem) { .l-hero header { grid-template-columns: auto 1fr auto; padding-left: 0.5rem; } .l-hero header > nav { display: none; } .l-hero header .l-open { display: grid; } }
+.l-top { display: flex; align-items: center; justify-content: space-between; margin-right: -0.6rem; }
+.l-hero header .l-menu nav { display: grid; gap: 0.25rem; margin: 1.5rem -0.75rem 0; }
+.l-hero header .l-menu nav a { display: flex; gap: 0.85rem; min-height: 52px; padding: 0 0.75rem; border-radius: 26px; font-size: 1.125rem; }
+.l-hero header .l-menu nav a:active { background: var(--lemon); text-decoration: none; }
+.l-hero header .l-menu .l-account { margin-top: auto; margin-inline: 0; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.l-hero header .l-menu .l-account a { margin-inline: -0.75rem; }
 html:has(.landing) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.landing) { scroll-behavior: auto; } }
 .l-hero .l-words { grid-column: 1 / -1; display: grid; justify-items: center; gap: 1rem; text-align: center; padding: 2rem 1.25rem 1.75rem; }

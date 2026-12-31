@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LANGUAGES } from "../lib/languages.ts";
 import { AppTour } from "./app-tour.tsx";
 import { HearIt } from "./hear-it.tsx";
+import { LandingMenu } from "./landing-menu.tsx";
 import { CONTACT } from "./legal.tsx";
 import { Logo } from "./ui.tsx";
 
@@ -19,6 +20,7 @@ export function Landing({ signedIn }: { signedIn: boolean }) {
       <div className="l-panel l-hero">
         <Meadow now />
         <header>
+          <LandingMenu signedIn={signedIn} />
           <Logo />
           <nav aria-label="Main"><Link href="/docs">Docs</Link><a href="#how">How it works</a></nav>
           <Link className="button small" href={signedIn ? "/chats" : "/signin"}>Launch app</Link>
